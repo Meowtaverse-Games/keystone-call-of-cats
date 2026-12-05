@@ -4118,7 +4118,7 @@ dependencies = [
 [[package]]
 name = "keystone-blocks"
 version = "0.1.0"
-source = "git+https://github.com/Meowtaverse-Games/keystone-blocks.git?rev=e65c37c49ca1b2de33fd6d127c73fa776a6f38a3#e65c37c49ca1b2de33fd6d127c73fa776a6f38a3"
+source = "git+https://github.com/Meowtaverse-Games/keystone-blocks.git?rev=8b7094ffcfaedba9e655461aef83aea6c11cb190#8b7094ffcfaedba9e655461aef83aea6c11cb190"
 dependencies = [
  "bevy",
  "bevy_egui",
@@ -4139,6 +4139,7 @@ dependencies = [
  "bevy_embedded_assets",
  "bevy_fluent",
  "bevy_render",
+ "fluent",
  "fluent_content",
  "hyper",
  "hyper-util",
