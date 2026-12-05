@@ -112,6 +112,13 @@ const FONT_OFFSET_STEP: f32 = 1.0;
 const FONT_OFFSET_MIN: f32 = -6.0;
 const FONT_OFFSET_MAX: f32 = 0.0;
 
+const MIN_EDITOR_HEIGHT: f32 = 160.0;
+
+fn editor_height(remaining: f32, help_height: f32, item_spacing: f32) -> f32 {
+    let gap = if help_height > 0.0 { item_spacing } else { 0.0 };
+    (remaining - help_height - gap).max(MIN_EDITOR_HEIGHT)
+}
+
 fn scaled_panel_font_size(base: f32, offset: f32) -> f32 {
     ((base + offset).max(4.0)) * 2.0
 }
@@ -122,6 +129,7 @@ fn show_vpl_in_panel(
     stone_idx: usize,
     code: &mut String,
     allowed_commands: Option<&HashSet<String>>,
+    language: keystone_blocks::CodeLanguage,
     size: egui::Vec2,
     font_offset: f32,
     editing_locked: bool,
@@ -161,8 +169,69 @@ fn show_vpl_in_panel(
         stone_idx,
         code,
         allowed_commands,
-        keystone_blocks::CodeLanguage::Keystone,
+        language,
     )
+}
+
+fn blocks_available(language: Language) -> bool {
+    language == Language::Keystone || cfg!(feature = "experimental")
+}
+
+fn block_language(language: Language) -> keystone_blocks::CodeLanguage {
+    match language {
+        Language::Keystone => keystone_blocks::CodeLanguage::Keystone,
+        Language::Rhai => keystone_blocks::CodeLanguage::Rhai,
+    }
+}
+
+#[derive(Default)]
+pub struct VplSwitchState {
+    inspected: Option<(
+        String,
+        keystone_blocks::CodeLanguage,
+        keystone_blocks::CodeInspection,
+    )>,
+    confirm_for_stone: Option<usize>,
+}
+
+impl VplSwitchState {
+    fn inspect(
+        &mut self,
+        code: &str,
+        language: keystone_blocks::CodeLanguage,
+    ) -> keystone_blocks::CodeInspection {
+        match &self.inspected {
+            Some((cached_code, cached_language, inspection))
+                if cached_code == code && *cached_language == language =>
+            {
+                inspection.clone()
+            }
+            _ => {
+                let inspection = keystone_blocks::inspect_code(code, language);
+                self.inspected = Some((code.to_owned(), language, inspection.clone()));
+                inspection
+            }
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+enum VplOpen {
+    Open,
+    AskAboutComments,
+    Blocked(String),
+}
+
+fn vpl_open(inspection: keystone_blocks::CodeInspection) -> VplOpen {
+    match inspection {
+        keystone_blocks::CodeInspection::Representable {
+            has_comments: false,
+        } => VplOpen::Open,
+        keystone_blocks::CodeInspection::Representable { has_comments: true } => {
+            VplOpen::AskAboutComments
+        }
+        keystone_blocks::CodeInspection::Unrepresentable(reason) => VplOpen::Blocked(reason),
+    }
 }
 
 #[derive(Resource)]
@@ -325,7 +394,11 @@ pub struct StageUIParams<'w, 's> {
     file_storage: Res<'w, FileStorageResource>,
 }
 
-pub fn ui(params: StageUIParams, mut not_first: Local<bool>) {
+pub fn ui(
+    params: StageUIParams,
+    mut not_first: Local<bool>,
+    mut vpl_switch: Local<VplSwitchState>,
+) {
     let StageUIParams {
         mut commands,
         mut contexts,
@@ -647,7 +720,6 @@ pub fn ui(params: StageUIParams, mut not_first: Local<bool>) {
                 let help_target_height = 220.0;
                 let help_height = help_anim * help_target_height;
 
-                let text_height = (available_size.y - help_height).max(160.0);
                 let font_size = scaled_panel_font_size(BASE_EDITOR_FONT_SIZE, editor.font_offset);
                 let editing_locked = editor.controls_enabled;
 
@@ -673,19 +745,61 @@ pub fn ui(params: StageUIParams, mut not_first: Local<bool>) {
                     });
                 }
 
-                let vpl_available = settings.script_language == Language::Keystone;
+                let vpl_available = blocks_available(settings.script_language);
                 if !vpl_available {
                     vpl_state.is_visible = false;
+                    vpl_switch.confirm_for_stone = None;
                 }
 
+                let code_language = block_language(settings.script_language);
+                let open = if !vpl_available || vpl_state.is_visible {
+                    None
+                } else {
+                    editor
+                        .buffers
+                        .get(idx)
+                        .map(|code| vpl_open(vpl_switch.inspect(code, code_language)))
+                };
+                let blocked_reason = match &open {
+                    Some(VplOpen::Blocked(reason)) => Some(reason.as_str()),
+                    _ => None,
+                };
+
                 let vpl_button_text = if vpl_state.is_visible { "<< [ VPL ]" } else { ">> VPL" };
-                if ui
-                    .add_enabled(vpl_available, egui::Button::new(vpl_button_text))
-                    .on_disabled_hover_text("Blocks are available only for the Keystone language")
-                    .clicked()
-                {
-                    vpl_state.is_visible = !vpl_state.is_visible;
+                let mut vpl_button = ui.add_enabled(
+                    vpl_available && blocked_reason.is_none(),
+                    egui::Button::new(vpl_button_text),
+                );
+                if !vpl_available {
+                    vpl_button = vpl_button
+                        .on_disabled_hover_text("Blocks are available only for the Keystone language");
+                } else if let Some(reason) = blocked_reason {
+                    vpl_button = vpl_button.on_disabled_hover_text(format!(
+                        "{}\n{}",
+                        tr(&localization, "stage-ui-vpl-unavailable"),
+                        reason
+                    ));
                 }
+                if vpl_button.clicked() {
+                    match open {
+                        None => vpl_state.is_visible = false,
+                        Some(VplOpen::Open) => vpl_state.is_visible = true,
+                        Some(VplOpen::AskAboutComments) => {
+                            vpl_switch.confirm_for_stone = Some(idx);
+                        }
+                        Some(VplOpen::Blocked(_)) => {}
+                    }
+                }
+
+                let mut remaining_height = ui.available_height();
+                if !remaining_height.is_finite() {
+                    remaining_height = available_size.y;
+                }
+                let text_height = editor_height(
+                    remaining_height,
+                    help_height,
+                    ui.spacing().item_spacing.y,
+                );
 
                 let font_offset = editor.font_offset;
                 if vpl_state.is_visible
@@ -703,6 +817,7 @@ pub fn ui(params: StageUIParams, mut not_first: Local<bool>) {
                         idx,
                         buffer,
                         allowed_commands,
+                        code_language,
                         egui::Vec2::new(available_size.x, text_height),
                         font_offset,
                         editing_locked,
@@ -888,6 +1003,36 @@ pub fn ui(params: StageUIParams, mut not_first: Local<bool>) {
             });
 
         editor.stage_clear_popup_open = popup_open && !request_close;
+    }
+
+    if let Some(stone_idx) = vpl_switch.confirm_for_stone {
+        let mut answered = false;
+        let mut dialog_open = true;
+        egui::Window::new(tr(&localization, "stage-ui-vpl-comments-title"))
+            .anchor(Align2::CENTER_CENTER, egui::Vec2::ZERO)
+            .resizable(false)
+            .collapsible(false)
+            .open(&mut dialog_open)
+            .show(ctx, |ui| {
+                ui.label(tr(&localization, "stage-ui-vpl-comments-body"));
+                ui.add_space(12.0);
+                ui.horizontal(|ui| {
+                    let switch = tr(&localization, "stage-ui-vpl-comments-switch");
+                    if ui.button(switch.as_str()).clicked() {
+                        play_ui_click(&mut commands, &audio, &settings);
+                        vpl_state.is_visible = editor.selected_idx == stone_idx;
+                        answered = true;
+                    }
+                    let cancel = tr(&localization, "stage-ui-vpl-comments-cancel");
+                    if ui.button(cancel.as_str()).clicked() {
+                        play_ui_click(&mut commands, &audio, &settings);
+                        answered = true;
+                    }
+                });
+            });
+        if answered || !dialog_open {
+            vpl_switch.confirm_for_stone = None;
+        }
     }
 
     // // Draw in-stage (non-popup) clear banner while stage_cleared is true.
@@ -1392,7 +1537,10 @@ pub fn handle_tutorial_overlay_input(
 
 #[cfg(test)]
 mod tests {
-    use super::{Language, ScriptEditorState, command_help_args};
+    use super::{
+        Language, MIN_EDITOR_HEIGHT, ScriptEditorState, VplOpen, VplSwitchState, block_language,
+        blocks_available, command_help_args, editor_height, vpl_open,
+    };
     use crate::{
         resources::script_engine::KeystoneScriptExecutor, util::script_types::ScriptStepper,
     };
@@ -1407,6 +1555,65 @@ mod tests {
                 panic!("Keystone help example {key} ({source:?}) failed to compile: {error:?}");
             }
         }
+    }
+
+    #[test]
+    fn vpl_opens_only_for_code_the_blocks_can_show() {
+        let open = |code: &str, language| {
+            vpl_open(VplSwitchState::default().inspect(code, block_language(language)))
+        };
+
+        assert_eq!(open("move up", Language::Keystone), VplOpen::Open);
+        assert_eq!(open("move(\"up\");", Language::Rhai), VplOpen::Open);
+        assert_eq!(
+            open("// go\nmove(\"up\");", Language::Rhai),
+            VplOpen::AskAboutComments
+        );
+        assert!(matches!(
+            open("fn go() { move(\"up\"); }", Language::Rhai),
+            VplOpen::Blocked(_)
+        ));
+        assert!(matches!(
+            open("loop 3\n    move up", Language::Keystone),
+            VplOpen::Blocked(_)
+        ));
+        assert!(matches!(
+            open("move up", Language::Rhai),
+            VplOpen::Blocked(_)
+        ));
+    }
+
+    #[test]
+    fn the_editor_fills_what_is_left_below_its_rows() {
+        assert_eq!(editor_height(500.0, 0.0, 4.0), 500.0);
+        assert_eq!(editor_height(500.0, 220.0, 4.0), 276.0);
+        assert_eq!(editor_height(100.0, 0.0, 4.0), MIN_EDITOR_HEIGHT);
+    }
+
+    #[test]
+    fn rhai_blocks_are_offered_only_in_experimental_builds() {
+        assert!(blocks_available(Language::Keystone));
+        assert_eq!(
+            blocks_available(Language::Rhai),
+            cfg!(feature = "experimental")
+        );
+    }
+
+    #[test]
+    fn vpl_inspection_is_redone_when_the_code_or_language_changes() {
+        let mut switch = VplSwitchState::default();
+        let rhai = block_language(Language::Rhai);
+        let keystone = block_language(Language::Keystone);
+
+        assert_eq!(vpl_open(switch.inspect("move up", keystone)), VplOpen::Open);
+        assert!(matches!(
+            vpl_open(switch.inspect("move up", rhai)),
+            VplOpen::Blocked(_)
+        ));
+        assert_eq!(
+            vpl_open(switch.inspect("move(\"up\");", rhai)),
+            VplOpen::Open
+        );
     }
 
     #[test]
