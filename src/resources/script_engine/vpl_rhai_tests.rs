@@ -17,6 +17,7 @@ fn blocks_as_rhai(keystone: &str) -> String {
             &mut code,
             None,
             CodeLanguage::Keystone,
+            &keystone_blocks::English,
         );
     });
     output.textures_delta.clear();

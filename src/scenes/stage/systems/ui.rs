@@ -32,7 +32,9 @@ use crate::{
         stage::{components::*, systems::*},
     },
     util::{
-        localization::{localized_stage_name, script_error_message, tr, tr_or, tr_with_args},
+        localization::{
+            VplTexts, localized_stage_name, script_error_message, tr, tr_or, tr_with_args,
+        },
         script_types::{
             PLAYER_TOUCHED_STATE_KEY, RAND_STATE_KEY, ScriptProgram, ScriptState, ScriptStateValue,
         },
@@ -128,8 +130,7 @@ fn show_vpl_in_panel(
     vpl_state: &mut keystone_blocks::VplState,
     stone_idx: usize,
     code: &mut String,
-    allowed_commands: Option<&HashSet<String>>,
-    language: keystone_blocks::CodeLanguage,
+    blocks: BlocksSetup<'_>,
     size: egui::Vec2,
     font_offset: f32,
     editing_locked: bool,
@@ -168,9 +169,16 @@ fn show_vpl_in_panel(
         vpl_state,
         stone_idx,
         code,
-        allowed_commands,
-        language,
+        blocks.allowed_commands,
+        blocks.language,
+        blocks.texts,
     )
+}
+
+struct BlocksSetup<'a> {
+    allowed_commands: Option<&'a HashSet<String>>,
+    language: keystone_blocks::CodeLanguage,
+    texts: &'a dyn keystone_blocks::Texts,
 }
 
 fn blocks_available(language: Language) -> bool {
@@ -219,7 +227,7 @@ impl VplSwitchState {
 enum VplOpen {
     Open,
     AskAboutComments,
-    Blocked(String),
+    Blocked(keystone_blocks::Message),
 }
 
 fn vpl_open(inspection: keystone_blocks::CodeInspection) -> VplOpen {
@@ -761,23 +769,30 @@ pub fn ui(
                         .map(|code| vpl_open(vpl_switch.inspect(code, code_language)))
                 };
                 let blocked_reason = match &open {
-                    Some(VplOpen::Blocked(reason)) => Some(reason.as_str()),
+                    Some(VplOpen::Blocked(reason)) => Some(reason),
                     _ => None,
                 };
 
-                let vpl_button_text = if vpl_state.is_visible { "<< [ VPL ]" } else { ">> VPL" };
+                let vpl_button_text = tr(
+                    &localization,
+                    if vpl_state.is_visible {
+                        "stage-ui-vpl-close"
+                    } else {
+                        "stage-ui-vpl-open"
+                    },
+                );
                 let mut vpl_button = ui.add_enabled(
                     vpl_available && blocked_reason.is_none(),
                     egui::Button::new(vpl_button_text),
                 );
                 if !vpl_available {
                     vpl_button = vpl_button
-                        .on_disabled_hover_text("Blocks are available only for the Keystone language");
+                        .on_disabled_hover_text(tr(&localization, "stage-ui-vpl-keystone-only"));
                 } else if let Some(reason) = blocked_reason {
                     vpl_button = vpl_button.on_disabled_hover_text(format!(
                         "{}\n{}",
                         tr(&localization, "stage-ui-vpl-unavailable"),
-                        reason
+                        reason.show(&VplTexts(&localization))
                     ));
                 }
                 if vpl_button.clicked() {
@@ -816,8 +831,11 @@ pub fn ui(
                         &mut vpl_state,
                         idx,
                         buffer,
-                        allowed_commands,
-                        code_language,
+                        BlocksSetup {
+                            allowed_commands,
+                            language: code_language,
+                            texts: &VplTexts(&localization),
+                        },
                         egui::Vec2::new(available_size.x, text_height),
                         font_offset,
                         editing_locked,
