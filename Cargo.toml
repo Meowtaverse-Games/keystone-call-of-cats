@@ -29,7 +29,7 @@ fluent_content = "0.0.5"
 fluent = "0.16.1"
 unic-langid = { version = "0.9.6", features = ["macros"] }
 keystone-lang = { git = "https://github.com/Meowtaverse-Games/keystone-lang.git", rev="275eaaa63ca88231f7e49ae47fc5bc9e4abbf4ae" }
-keystone-blocks = { git = "https://github.com/Meowtaverse-Games/keystone-blocks.git", rev="8b7094ffcfaedba9e655461aef83aea6c11cb190" }
+keystone-blocks = { git = "https://github.com/Meowtaverse-Games/keystone-blocks.git", rev="f208689f4f8864017eb3a9cd04313c9dee03af5d" }
 bevy_embedded_assets = "0.16.0"
 
 [features]
