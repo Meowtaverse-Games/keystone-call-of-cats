@@ -1,5 +1,6 @@
 use bevy_fluent::prelude::Localization;
-use fluent_content::Content;
+use fluent::FluentArgs;
+use fluent_content::{Content, Request};
 
 use crate::{resources::stage_catalog::StageMeta, util::script_types::ScriptExecutionError};
 
@@ -32,6 +33,27 @@ pub fn tr_with_args(localization: &Localization, key: &str, args: &[(&str, &str)
     localization
         .content(request.as_str())
         .unwrap_or_else(|| key.to_string())
+}
+
+/// Translates the text of the blocks editor (keystone-blocks) with the `vpl-` keys.
+pub struct VplTexts<'a>(pub &'a Localization);
+
+impl keystone_blocks::Texts for VplTexts<'_> {
+    fn text(&self, key: &str, args: &[(&str, &str)]) -> Option<String> {
+        translate(self.0, key, args)
+    }
+}
+
+fn translate<C>(content: &C, key: &str, args: &[(&str, &str)]) -> Option<String>
+where
+    C: for<'b> Content<'b, Request<'b, &'b FluentArgs<'b>>, &'b FluentArgs<'b>>,
+{
+    let mut fluent_args = FluentArgs::new();
+    for (name, value) in args {
+        fluent_args.set(*name, *value);
+    }
+    let text = content.content(Request::new(key).args(&fluent_args))?;
+    Some(text.replace(['\u{2068}', '\u{2069}'], ""))
 }
 
 pub fn localized_stage_name(localization: &Localization, stage: &StageMeta) -> String {
@@ -131,6 +153,117 @@ mod stage_title_tests {
                     .unwrap(),
             );
             assert_eq!(localized_stage_name(&localization, &stage), expected);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use fluent::{FluentBundle, FluentResource};
+    use unic_langid::LanguageIdentifier;
+
+    use super::translate;
+
+    const LOCALES: [&str; 3] = ["en-US", "ja-JP", "zh-Hans"];
+
+    fn main_ftl(locale: &str) -> String {
+        let path = format!(
+            "{}/assets/locales/{locale}/main.ftl",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        std::fs::read_to_string(&path).unwrap_or_else(|err| panic!("{path}: {err}"))
+    }
+
+    fn bundle(locale: &str) -> FluentBundle<FluentResource> {
+        let resource = FluentResource::try_new(main_ftl(locale))
+            .unwrap_or_else(|(_, errors)| panic!("{locale} main.ftl: {errors:?}"));
+        let id: LanguageIdentifier = locale.parse().unwrap();
+        let mut bundle = FluentBundle::new(vec![id]);
+        bundle.add_resource(resource).unwrap();
+        bundle
+    }
+
+    fn values(text: &str) -> BTreeSet<&str> {
+        text.split("{ $")
+            .skip(1)
+            .map(|rest| rest.split(" }").next().unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn every_locale_has_every_blocks_text() {
+        for locale in LOCALES {
+            let bundle = bundle(locale);
+            for (key, _) in keystone_blocks::ENGLISH {
+                assert!(
+                    bundle.get_message(key).and_then(|m| m.value()).is_some(),
+                    "{locale} main.ftl has no {key}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn english_blocks_texts_match_the_blocks() {
+        let ftl = main_ftl("en-US");
+        for (key, english) in keystone_blocks::ENGLISH {
+            assert!(
+                ftl.lines().any(|line| line == format!("{key} = {english}")),
+                "en-US main.ftl should have `{key} = {english}`"
+            );
+        }
+    }
+
+    #[test]
+    fn translations_use_the_same_values_as_english() {
+        for locale in ["ja-JP", "zh-Hans"] {
+            let ftl = main_ftl(locale);
+            for (key, english) in keystone_blocks::ENGLISH {
+                let prefix = format!("{key} = ");
+                let line = ftl
+                    .lines()
+                    .find_map(|line| line.strip_prefix(prefix.as_str()))
+                    .unwrap_or_else(|| panic!("{locale} main.ftl has no {key}"));
+                assert_eq!(values(line), values(english), "{locale} {key}");
+            }
+        }
+    }
+
+    #[test]
+    fn blocks_texts_fill_in_values_that_are_code() {
+        let bundle = bundle("ja-JP");
+
+        assert_eq!(
+            translate(&bundle, "vpl-rhai-unexpected", &[("found", "`&&`")]).as_deref(),
+            Some("ここに `&&` は書けません。")
+        );
+        assert_eq!(
+            translate(
+                &bundle,
+                "vpl-rhai-at-line",
+                &[("line", "2"), ("message", "`x = 1` ?")]
+            )
+            .as_deref(),
+            Some("2行目: `x = 1` ?")
+        );
+        assert_eq!(translate(&bundle, "vpl-no-such-key", &[]), None);
+    }
+
+    #[test]
+    fn every_blocks_text_formats_without_errors() {
+        for locale in LOCALES {
+            let bundle = bundle(locale);
+            for (key, english) in keystone_blocks::ENGLISH {
+                let args: Vec<(&str, &str)> =
+                    values(english).into_iter().map(|v| (v, "x")).collect();
+                let text = translate(&bundle, key, &args).unwrap();
+                assert!(
+                    !text.contains("{"),
+                    "{locale} {key} left a value unfilled: {text}"
+                );
+            }
         }
     }
 }

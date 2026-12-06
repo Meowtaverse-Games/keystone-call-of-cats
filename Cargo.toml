@@ -25,9 +25,11 @@ tower-http = { version = "0.6", features = ["limit", "timeout"] }
 steamworks = { version = "0.13.1", optional = true }
 thiserror = "2.0.20"
 fluent_content = "0.0.5"
+# Same version as bevy_fluent uses; passes values to translations (see util/localization.rs).
+fluent = "0.16.1"
 unic-langid = { version = "0.9.6", features = ["macros"] }
 keystone-lang = { git = "https://github.com/Meowtaverse-Games/keystone-lang.git", rev="275eaaa63ca88231f7e49ae47fc5bc9e4abbf4ae" }
-keystone-blocks = { git = "https://github.com/Meowtaverse-Games/keystone-blocks.git", rev="e65c37c49ca1b2de33fd6d127c73fa776a6f38a3" }
+keystone-blocks = { git = "https://github.com/Meowtaverse-Games/keystone-blocks.git", rev="f208689f4f8864017eb3a9cd04313c9dee03af5d" }
 bevy_embedded_assets = "0.16.0"
 
 [features]
