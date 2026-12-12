@@ -255,6 +255,9 @@ fn map_error(err: Error) -> ScriptExecutionError {
             type_to_str(from),
             type_to_str(to)
         )),
+        Error::NonAsciiOutsideString { line, character } => {
+            ScriptExecutionError::NonAsciiOutsideText { line, character }
+        }
         Error::SyntaxError { messages } => {
             ScriptExecutionError::Engine(format!("Syntax error occurred. {}", messages[0]))
         }
@@ -400,5 +403,19 @@ mod tests {
                 Err(ScriptExecutionError::InvalidCommand(message)) if message.contains(command)
             ));
         }
+    }
+
+    #[test]
+    fn reports_japanese_outside_text_with_its_line() {
+        let executor = KeystoneScriptExecutor::default();
+
+        assert!(executor.compile_step("print \"ねこ\"", None).is_ok());
+        assert!(matches!(
+            executor.compile_step("print 1\nねこ = 1", None),
+            Err(ScriptExecutionError::NonAsciiOutsideText {
+                line: 2,
+                character: 'ね'
+            })
+        ));
     }
 }

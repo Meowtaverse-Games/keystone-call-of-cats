@@ -32,6 +32,7 @@ use crate::{
         stage::{components::*, systems::*},
     },
     util::{
+        code_text::tidy_typed_code,
         localization::{
             VplTexts, localized_stage_name, script_error_message, tr, tr_or, tr_with_args,
         },
@@ -732,6 +733,7 @@ pub fn ui(
                 let editing_locked = editor.controls_enabled;
 
                 let mut text_edit_response = None;
+                let mut text_before_edit: Option<String> = None;
                 let mut vpl_code_changed = false;
                 let stone_count = editor.buffers.len();
                 editor.normalize_selected_idx();
@@ -845,6 +847,7 @@ pub fn ui(
                 if !vpl_state.is_visible
                     && let Some(buffer) = editor.buffers.get_mut(idx)
                 {
+                    text_before_edit = Some(buffer.clone());
                     egui::ScrollArea::vertical()
                         .max_height(text_height)
                         .show(ui, |ui| {
@@ -865,8 +868,8 @@ pub fn ui(
 
                 let text_edited = text_edit_response.is_some_and(|r| r.changed());
                 if text_edited || vpl_code_changed {
-                    if text_edited {
-                        editor.buffers[idx].retain(|c| c.is_ascii());
+                    if text_edited && let Some(before) = &text_before_edit {
+                        tidy_typed_code(before, &mut editor.buffers[idx], settings.script_language);
                     }
 
                     info!("Script editor buffer changed");
