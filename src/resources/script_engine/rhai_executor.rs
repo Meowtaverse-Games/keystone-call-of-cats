@@ -1,3 +1,5 @@
+use crate::resources::script_engine::Language;
+use crate::util::code_text::first_non_ascii_outside_text;
 use crate::util::script_types::{
     MoveDirection, PLAYER_TOUCHED_STATE_KEY, ScriptCommand, ScriptExecutionError, ScriptProgram,
     ScriptRunner, ScriptState, ScriptStateValue, ScriptStepper,
@@ -44,6 +46,7 @@ impl RhaiScriptExecutor {
         source: &str,
         allowed_commands: Option<&HashSet<String>>,
     ) -> Result<Vec<ScriptCommand>, ScriptExecutionError> {
+        check_non_ascii(source)?;
         let script = source.trim();
 
         let emitter = CommandEmitter::recorder(MAX_COMMANDS);
@@ -72,6 +75,7 @@ impl RhaiScriptExecutor {
         source: &str,
         allowed_commands: Option<&HashSet<String>>,
     ) -> Result<(), ScriptExecutionError> {
+        check_non_ascii(source)?;
         let script = source.trim();
         let emitter = CommandEmitter::recorder(PREFLIGHT_MAX_COMMANDS);
         let state = SharedScriptState::default();
@@ -657,6 +661,15 @@ fn sleep_for(
     let command = ScriptCommand::Sleep(duration as f32);
     emitter.emit(command.clone())?;
     Ok(CommandValue())
+}
+
+fn check_non_ascii(source: &str) -> Result<(), ScriptExecutionError> {
+    match first_non_ascii_outside_text(source, Language::Rhai) {
+        Some((line, character)) => {
+            Err(ScriptExecutionError::NonAsciiOutsideText { line, character })
+        }
+        None => Ok(()),
+    }
 }
 
 fn map_engine_error(error: EvalAltResult) -> ScriptExecutionError {
@@ -1264,5 +1277,27 @@ mod tests {
             .compile_step(r#"receive("go"); move("right");"#, None)
             .expect("receiver should compile");
         assert_waiting(&mut *receiver, &state);
+    }
+
+    #[test]
+    fn reports_japanese_outside_text_and_comments_with_its_line() {
+        let executor = RhaiScriptExecutor::new();
+
+        assert!(
+            executor
+                .compile_step("// ねこ\nprint(\"ねこ\");", None)
+                .is_ok()
+        );
+        assert!(matches!(
+            executor.compile_step("move(\"up\");\nmove\u{3000}(\"up\");", None),
+            Err(ScriptExecutionError::NonAsciiOutsideText {
+                line: 2,
+                character: '\u{3000}'
+            })
+        ));
+        assert!(matches!(
+            executor.run("let ねこ = 1;", None),
+            Err(ScriptExecutionError::NonAsciiOutsideText { line: 1, .. })
+        ));
     }
 }
