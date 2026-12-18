@@ -85,6 +85,23 @@ pub fn script_error_message(localization: &Localization, error: &ScriptExecution
             "stage-ui-error-unsupported-language",
             &[("language", language.as_str())],
         ),
+        ScriptExecutionError::NonAsciiOutsideText { line, character } => {
+            let line = line.to_string();
+            if *character == '\u{3000}' {
+                translate(
+                    localization,
+                    "stage-ui-error-non-ascii-space",
+                    &[("line", &line)],
+                )
+            } else {
+                translate(
+                    localization,
+                    "stage-ui-error-non-ascii",
+                    &[("line", &line), ("character", &character.to_string())],
+                )
+            }
+            .unwrap_or_else(|| error.to_string())
+        }
         ScriptExecutionError::InvalidCommand(message) => message.clone(),
     }
 }
@@ -197,5 +214,31 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn non_ascii_script_errors_say_the_same_as_the_blocks() {
+        for locale in LOCALES {
+            let bundle = bundle(locale);
+            for key in ["non-ascii", "non-ascii-space"] {
+                let args = [("line", "2"), ("character", "ね")];
+                let game = translate(&bundle, &format!("stage-ui-error-{key}"), &args);
+                let blocks = translate(&bundle, &format!("vpl-{key}"), &args);
+
+                assert!(game.is_some(), "{locale} has no stage-ui-error-{key}");
+                assert_eq!(game, blocks, "{locale} {key}");
+            }
+        }
+        assert_eq!(
+            translate(
+                &bundle("ja-JP"),
+                "stage-ui-error-non-ascii",
+                &[("line", "2"), ("character", "ね")]
+            )
+            .as_deref(),
+            Some(
+                "2行目: 「ね」は \"\" の中でだけ使えます。プログラムは半角の英数字と記号で書いてください。"
+            )
+        );
     }
 }
