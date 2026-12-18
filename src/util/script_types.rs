@@ -53,6 +53,10 @@ pub enum ScriptExecutionError {
     InvalidSleepDuration,
     Engine(String),
     UnsupportedLanguage(String),
+    NonAsciiOutsideText {
+        line: usize,
+        character: char,
+    },
     #[allow(dead_code)]
     InvalidCommand(String),
 }
@@ -69,6 +73,12 @@ impl fmt::Display for ScriptExecutionError {
             ScriptExecutionError::Engine(msg) => write!(f, "Script runtime error: {msg}"),
             ScriptExecutionError::UnsupportedLanguage(lang) => {
                 write!(f, "Unsupported script language: {lang}")
+            }
+            ScriptExecutionError::NonAsciiOutsideText { line, character } => {
+                write!(
+                    f,
+                    "Line {line}: {character:?} can only be used inside \"\" (text)."
+                )
             }
             ScriptExecutionError::InvalidCommand(msg) => {
                 write!(f, "Invalid command: {msg}")
