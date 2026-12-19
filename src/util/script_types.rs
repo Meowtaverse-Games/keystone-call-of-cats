@@ -44,6 +44,32 @@ impl fmt::Display for MoveDirection {
     }
 }
 
+/// The kind of value a variable holds, named for players.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ValueKind {
+    Number,
+    Decimal,
+    Text,
+    TrueFalse,
+    Direction,
+    Side,
+}
+
+/// Why a variable can't be used where it is used.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VariableProblem {
+    /// Never set before this point.
+    NotSet,
+    /// Set inside an `if`, `loop` or `while` (the keyword), and used after it.
+    SetInside(&'static str),
+    /// Set in some paths of an `if` but not in all of them.
+    SetInSomePaths,
+    /// Set in every path of an `if`, but as different kinds of value.
+    DifferentKinds(ValueKind, ValueKind),
+    /// Set again with a different kind of value.
+    KindChanged { from: ValueKind, to: ValueKind },
+}
+
 /// High-level errors surfaced when running scripts.
 #[derive(Debug)]
 pub enum ScriptExecutionError {
@@ -53,6 +79,11 @@ pub enum ScriptExecutionError {
     InvalidSleepDuration,
     Engine(String),
     UnsupportedLanguage(String),
+    /// A variable used where it can't be (Keystone).
+    Variable {
+        name: String,
+        problem: VariableProblem,
+    },
     NonAsciiOutsideText {
         line: usize,
         character: char,
@@ -73,6 +104,9 @@ impl fmt::Display for ScriptExecutionError {
             ScriptExecutionError::Engine(msg) => write!(f, "Script runtime error: {msg}"),
             ScriptExecutionError::UnsupportedLanguage(lang) => {
                 write!(f, "Unsupported script language: {lang}")
+            }
+            ScriptExecutionError::Variable { name, problem } => {
+                write!(f, "Variable '{name}' can't be used here: {problem:?}")
             }
             ScriptExecutionError::NonAsciiOutsideText { line, character } => {
                 write!(

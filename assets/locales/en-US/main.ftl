@@ -144,3 +144,14 @@ stage-ui-error-engine = Script runtime error: {$message}
 stage-ui-error-unsupported-language = Script language "{$language}" is not supported.
 stage-ui-error-non-ascii = Line { $line }: "{ $character }" can only be used inside "" (text). Write code with half-width letters and symbols.
 stage-ui-error-non-ascii-space = Line { $line }: a full-width space can only be used inside "" (text). Use a half-width space instead.
+stage-ui-error-variable-not-set = "{ $name }" hasn't been made yet. Make it before using it, like { $name } = 0.
+stage-ui-error-variable-set-inside = "{ $name }" was made inside { $block }, so it can't be used outside { $block }. Make it before { $block }, like { $name } = 0.
+stage-ui-error-variable-set-in-some-paths = "{ $name }" is made in only some paths of the if, so it can't be used after the if. Make it before the if, or in every path.
+stage-ui-error-variable-different-kinds = "{ $name }" becomes { $first } or { $second } depending on the path taken, so it can't be used after the if. Make it the same kind in every path.
+stage-ui-error-variable-kind-changed = "{ $name }" holds { $from }, so it can't hold { $to }. Use a variable with another name.
+stage-ui-kind-number = a number
+stage-ui-kind-decimal = a decimal
+stage-ui-kind-text = text
+stage-ui-kind-true-false = true/false
+stage-ui-kind-direction = a direction
+stage-ui-kind-side = left/right
