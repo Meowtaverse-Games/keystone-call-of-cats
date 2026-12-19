@@ -144,3 +144,14 @@ stage-ui-error-engine = 脚本运行错误: {$message}
 stage-ui-error-unsupported-language = 不支持的脚本语言: {$language}
 stage-ui-error-non-ascii = 第 { $line } 行：“{ $character }”只能在 "" 中使用。请用半角字母和符号编写代码。
 stage-ui-error-non-ascii-space = 第 { $line } 行：全角空格只能在 "" 中使用。请改用半角空格。
+stage-ui-error-variable-not-set = “{ $name }”还没有创建。请在使用前像 { $name } = 0 这样先创建它。
+stage-ui-error-variable-set-inside = “{ $name }”是在 { $block } 里面创建的，所以不能在 { $block } 外面使用。请在 { $block } 前面像 { $name } = 0 这样先创建它。
+stage-ui-error-variable-set-in-some-paths = “{ $name }”只在 if 的部分分支里创建了，所以不能在 if 后面使用。请在 if 前面先创建它，或者在所有分支里都创建它。
+stage-ui-error-variable-different-kinds = “{ $name }”会因为走的分支不同，有时是“{ $first }”，有时是“{ $second }”，所以不能在 if 后面使用。请让每个分支里的类型都相同。
+stage-ui-error-variable-kind-changed = “{ $name }”里放的是“{ $from }”，所以不能放入“{ $to }”。请使用另一个名字的变量。
+stage-ui-kind-number = 整数
+stage-ui-kind-decimal = 小数
+stage-ui-kind-text = 文字
+stage-ui-kind-true-false = true/false
+stage-ui-kind-direction = 方向
+stage-ui-kind-side = 左右

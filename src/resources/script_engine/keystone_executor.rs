@@ -1,6 +1,6 @@
 use crate::util::script_types::{
     MoveDirection, PLAYER_TOUCHED_STATE_KEY, ScriptCommand, ScriptExecutionError, ScriptProgram,
-    ScriptRunner, ScriptState, ScriptStateValue, ScriptStepper,
+    ScriptRunner, ScriptState, ScriptStateValue, ScriptStepper, ValueKind, VariableProblem,
 };
 use keystone_lang::*;
 use std::{
@@ -246,15 +246,32 @@ fn map_error(err: Error) -> ScriptExecutionError {
             type_to_str(right),
             op_to_str(op)
         )),
-        Error::NameError { name } => {
-            ScriptExecutionError::Engine(format!("Name '{}' is not defined.", name))
-        }
-        Error::TypeChanged { name, from, to } => ScriptExecutionError::Engine(format!(
-            "'{}' holds a {}, so it cannot be set to a {}.",
+        Error::NameError { name } => ScriptExecutionError::Variable {
             name,
-            type_to_str(from),
-            type_to_str(to)
-        )),
+            problem: VariableProblem::NotSet,
+        },
+        Error::OutOfScope { name, reason } => ScriptExecutionError::Variable {
+            name,
+            problem: match reason {
+                OutOfScopeReason::SetInside(block) => VariableProblem::SetInside(match block {
+                    Block::If => "if",
+                    Block::Loop => "loop",
+                    Block::While => "while",
+                }),
+                OutOfScopeReason::SetInSomeBranches => VariableProblem::SetInSomePaths,
+                OutOfScopeReason::DifferentTypes {
+                    then_type,
+                    else_type,
+                } => VariableProblem::DifferentKinds(value_kind(then_type), value_kind(else_type)),
+            },
+        },
+        Error::TypeChanged { name, from, to } => ScriptExecutionError::Variable {
+            name,
+            problem: VariableProblem::KindChanged {
+                from: value_kind(from),
+                to: value_kind(to),
+            },
+        },
         Error::NonAsciiOutsideString { line, character } => {
             ScriptExecutionError::NonAsciiOutsideText { line, character }
         }
@@ -284,6 +301,17 @@ fn map_error(err: Error) -> ScriptExecutionError {
         Error::CommandNotAllowed { command } => ScriptExecutionError::InvalidCommand(format!(
             "Command '{command}' is not allowed for this stone."
         )),
+    }
+}
+
+fn value_kind(typ: Type) -> ValueKind {
+    match typ {
+        Type::Uint => ValueKind::Number,
+        Type::Float => ValueKind::Decimal,
+        Type::String => ValueKind::Text,
+        Type::Boolean => ValueKind::TrueFalse,
+        Type::Direction => ValueKind::Direction,
+        Type::Side => ValueKind::Side,
     }
 }
 
@@ -417,5 +445,49 @@ mod tests {
                 character: 'ね'
             })
         ));
+    }
+
+    #[test]
+    fn variable_errors_say_why_the_variable_cant_be_used() {
+        use crate::util::script_types::{ValueKind, VariableProblem};
+
+        let executor = KeystoneScriptExecutor::default();
+        let problem = |source: &str| match executor.compile_step(source, None) {
+            Err(ScriptExecutionError::Variable { name, problem }) => {
+                assert_eq!(name, "x", "{source:?}");
+                problem
+            }
+            Err(other) => panic!("{source:?} gave {other:?}"),
+            Ok(_) => panic!("{source:?} should be an error"),
+        };
+
+        assert_eq!(problem("print x"), VariableProblem::NotSet);
+        assert_eq!(
+            problem("loop 2\n    x = 1\nend\nprint x"),
+            VariableProblem::SetInside("loop")
+        );
+        assert_eq!(
+            problem("while false\n    x = 1\nend\nprint x"),
+            VariableProblem::SetInside("while")
+        );
+        assert_eq!(
+            problem("if true\n    x = 1\nend\nprint x"),
+            VariableProblem::SetInside("if")
+        );
+        assert_eq!(
+            problem("if true\n    x = 1\nelse\n    print 1\nend\nprint x"),
+            VariableProblem::SetInSomePaths
+        );
+        assert_eq!(
+            problem("if true\n    x = 1\nelse\n    x = \"a\"\nend\nprint x"),
+            VariableProblem::DifferentKinds(ValueKind::Number, ValueKind::Text)
+        );
+        assert_eq!(
+            problem("x = 1\nx = true"),
+            VariableProblem::KindChanged {
+                from: ValueKind::Number,
+                to: ValueKind::TrueFalse
+            }
+        );
     }
 }
