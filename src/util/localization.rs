@@ -2,7 +2,10 @@ use bevy_fluent::prelude::Localization;
 use fluent::FluentArgs;
 use fluent_content::{Content, Request};
 
-use crate::{resources::stage_catalog::StageMeta, util::script_types::ScriptExecutionError};
+use crate::{
+    resources::stage_catalog::StageMeta,
+    util::script_types::{ScriptExecutionError, ValueKind, VariableProblem},
+};
 
 pub fn tr(localization: &Localization, key: &str) -> String {
     localization.content(key).unwrap_or_else(|| key.to_string())
@@ -104,7 +107,58 @@ pub fn script_error_message(localization: &Localization, error: &ScriptExecution
             }
             .unwrap_or_else(|| error.to_string())
         }
+        ScriptExecutionError::Variable { name, problem } => {
+            variable_message(localization, name, problem).unwrap_or_else(|| error.to_string())
+        }
         ScriptExecutionError::InvalidCommand(message) => message.clone(),
+    }
+}
+
+fn variable_message<C>(content: &C, name: &str, problem: &VariableProblem) -> Option<String>
+where
+    C: for<'b> Content<'b, Request<'b, &'b FluentArgs<'b>>, &'b FluentArgs<'b>>,
+{
+    let kind = |kind: &ValueKind| {
+        let key = match kind {
+            ValueKind::Number => "stage-ui-kind-number",
+            ValueKind::Decimal => "stage-ui-kind-decimal",
+            ValueKind::Text => "stage-ui-kind-text",
+            ValueKind::TrueFalse => "stage-ui-kind-true-false",
+            ValueKind::Direction => "stage-ui-kind-direction",
+            ValueKind::Side => "stage-ui-kind-side",
+        };
+        translate(content, key, &[])
+    };
+    match problem {
+        VariableProblem::NotSet => translate(
+            content,
+            "stage-ui-error-variable-not-set",
+            &[("name", name)],
+        ),
+        VariableProblem::SetInside(block) => translate(
+            content,
+            "stage-ui-error-variable-set-inside",
+            &[("name", name), ("block", block)],
+        ),
+        VariableProblem::SetInSomePaths => translate(
+            content,
+            "stage-ui-error-variable-set-in-some-paths",
+            &[("name", name)],
+        ),
+        VariableProblem::DifferentKinds(first, second) => translate(
+            content,
+            "stage-ui-error-variable-different-kinds",
+            &[
+                ("name", name),
+                ("first", &kind(first)?),
+                ("second", &kind(second)?),
+            ],
+        ),
+        VariableProblem::KindChanged { from, to } => translate(
+            content,
+            "stage-ui-error-variable-kind-changed",
+            &[("name", name), ("from", &kind(from)?), ("to", &kind(to)?)],
+        ),
     }
 }
 
@@ -306,6 +360,90 @@ mod tests {
             .as_deref(),
             Some(
                 "2行目: 「ね」は \"\" の中でだけ使えます。プログラムは半角の英数字と記号で書いてください。"
+            )
+        );
+    }
+
+    const VARIABLE_KEYS: [&str; 11] = [
+        "stage-ui-error-variable-not-set",
+        "stage-ui-error-variable-set-inside",
+        "stage-ui-error-variable-set-in-some-paths",
+        "stage-ui-error-variable-different-kinds",
+        "stage-ui-error-variable-kind-changed",
+        "stage-ui-kind-number",
+        "stage-ui-kind-decimal",
+        "stage-ui-kind-text",
+        "stage-ui-kind-true-false",
+        "stage-ui-kind-direction",
+        "stage-ui-kind-side",
+    ];
+
+    #[test]
+    fn variable_texts_use_the_same_values_in_every_locale() {
+        let english = main_ftl("en-US");
+        for key in VARIABLE_KEYS {
+            let prefix = format!("{key} = ");
+            let line_of = |ftl: &str| {
+                ftl.lines()
+                    .find_map(|line| line.strip_prefix(prefix.as_str()))
+                    .map(str::to_owned)
+            };
+            let english = line_of(&english).unwrap_or_else(|| panic!("en-US has no {key}"));
+            for locale in ["ja-JP", "zh-Hans"] {
+                let line =
+                    line_of(&main_ftl(locale)).unwrap_or_else(|| panic!("{locale} has no {key}"));
+                assert_eq!(values(&line), values(&english), "{locale} {key}");
+            }
+        }
+    }
+
+    #[test]
+    fn every_variable_problem_reads_as_a_sentence() {
+        use crate::util::script_types::{ValueKind, VariableProblem};
+
+        let problems = [
+            VariableProblem::NotSet,
+            VariableProblem::SetInside("loop"),
+            VariableProblem::SetInSomePaths,
+            VariableProblem::DifferentKinds(ValueKind::Number, ValueKind::Text),
+            VariableProblem::KindChanged {
+                from: ValueKind::Decimal,
+                to: ValueKind::Direction,
+            },
+            VariableProblem::KindChanged {
+                from: ValueKind::TrueFalse,
+                to: ValueKind::Side,
+            },
+        ];
+        for locale in LOCALES {
+            let bundle = bundle(locale);
+            for problem in &problems {
+                let text = super::variable_message(&bundle, "x", problem)
+                    .unwrap_or_else(|| panic!("{locale} {problem:?} has no text"));
+                assert!(!text.contains('{'), "{locale} {problem:?}: {text}");
+                assert!(text.contains('x'), "{locale} {problem:?}: {text}");
+            }
+        }
+
+        let ja = bundle("ja-JP");
+        assert_eq!(
+            super::variable_message(&ja, "x", &VariableProblem::SetInside("loop")).as_deref(),
+            Some(
+                "「x」は loop の中で作ったので、loop の外では使えません。loop の前で x = 0 のように作っておいてください。"
+            )
+        );
+        assert_eq!(
+            super::variable_message(
+                &ja,
+                "x",
+                &VariableProblem::KindChanged {
+                    from: ValueKind::Number,
+                    to: ValueKind::Text
+                }
+            )
+            .as_deref(),
+            Some(
+                "「x」には「数」が入っているので、「文字」は入れられません。別の名前の変数を使ってください。"
             )
         );
     }

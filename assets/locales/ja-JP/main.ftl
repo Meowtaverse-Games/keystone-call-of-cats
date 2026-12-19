@@ -144,6 +144,17 @@ stage-ui-error-engine = スクリプト実行エラー: {$message}
 stage-ui-error-unsupported-language = サポートされていないスクリプト言語です: {$language}
 stage-ui-error-non-ascii = { $line }行目: 「{ $character }」は "" の中でだけ使えます。プログラムは半角の英数字と記号で書いてください。
 stage-ui-error-non-ascii-space = { $line }行目: 全角スペースは "" の中でだけ使えます。半角スペースにしてください。
+stage-ui-error-variable-not-set = 「{ $name }」はまだ作られていません。使う前に { $name } = 0 のように作ってください。
+stage-ui-error-variable-set-inside = 「{ $name }」は { $block } の中で作ったので、{ $block } の外では使えません。{ $block } の前で { $name } = 0 のように作っておいてください。
+stage-ui-error-variable-set-in-some-paths = 「{ $name }」は if の一部の道でしか作っていないので、if のあとでは使えません。if の前で作っておくか、すべての道で作ってください。
+stage-ui-error-variable-different-kinds = 「{ $name }」は、通る道によって「{ $first }」になったり「{ $second }」になったりするので、if のあとでは使えません。どの道でも同じ種類になるようにしてください。
+stage-ui-error-variable-kind-changed = 「{ $name }」には「{ $from }」が入っているので、「{ $to }」は入れられません。別の名前の変数を使ってください。
+stage-ui-kind-number = 数
+stage-ui-kind-decimal = 小数
+stage-ui-kind-text = 文字
+stage-ui-kind-true-false = true/false
+stage-ui-kind-direction = 向き
+stage-ui-kind-side = 左右
 
 stage-category-move-name = 動かす
 stage-category-sense-name = 見る
