@@ -155,3 +155,9 @@ stage-ui-kind-text = 文字
 stage-ui-kind-true-false = true/false
 stage-ui-kind-direction = 向き
 stage-ui-kind-side = 左右
+
+stage-category-move-name = 動かす
+stage-category-sense-name = 見る
+stage-category-dig-name = ほる
+stage-category-place-name = 置く
+stage-category-signal-name = 伝える

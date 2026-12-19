@@ -155,3 +155,9 @@ stage-ui-kind-text = 文字
 stage-ui-kind-true-false = true/false
 stage-ui-kind-direction = 方向
 stage-ui-kind-side = 左右
+
+stage-category-move-name = 移动
+stage-category-sense-name = 感知
+stage-category-dig-name = 挖掘
+stage-category-place-name = 建造
+stage-category-signal-name = 传达
