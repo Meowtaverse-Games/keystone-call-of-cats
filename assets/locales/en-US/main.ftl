@@ -155,3 +155,9 @@ stage-ui-kind-text = text
 stage-ui-kind-true-false = true/false
 stage-ui-kind-direction = a direction
 stage-ui-kind-side = left/right
+
+stage-category-move-name = Move
+stage-category-sense-name = Sense
+stage-category-dig-name = Dig
+stage-category-place-name = Build
+stage-category-signal-name = Signal
