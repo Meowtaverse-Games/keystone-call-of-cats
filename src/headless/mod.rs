@@ -920,6 +920,51 @@ pub fn run(profile: &LaunchProfile) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn inject_goal_contact(world: &mut World) -> Entity {
+        use crate::scenes::stage::components::Goal;
+        let player = world
+            .query_filtered::<Entity, With<Player>>()
+            .single(world)
+            .unwrap();
+        let goal = world
+            .query_filtered::<Entity, With<Goal>>()
+            .iter(world)
+            .next()
+            .unwrap();
+        world
+            .get_mut::<CollidingEntities>(player)
+            .unwrap()
+            .0
+            .insert(goal);
+        player
+    }
+
+    #[test]
+    fn resetting_at_the_goal_does_not_clear_again_before_the_next_physics_step() {
+        use crate::scenes::stage::components::PlayerGoalDescent;
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = build_app(Map::synthetic(
+            (26, 10),
+            vec![((2, 3), TileKind::PlayerSpawn), ((20, 1), TileKind::Goal)],
+        ));
+        let world = app.world_mut();
+        let player = inject_goal_contact(world);
+        let mut editor = world.resource_mut::<ScriptEditorState>();
+        editor.controls_enabled = true;
+        editor.pending_player_reset = true;
+
+        world
+            .run_system_once(systems::reset_player_position)
+            .unwrap();
+        world
+            .run_system_once(systems::check_goal_completion)
+            .unwrap();
+        assert!(world.resource::<ScriptEditorState>().controls_enabled);
+        assert!(world.get::<PlayerGoalDescent>(player).is_none());
+    }
+
     fn product_stage_scenario(stage: &str) -> Scenario {
         serde_json::from_value(serde_json::json!({"stage":stage,"seed_start":17,"seed_count":1,"max_frames":120,"inputs":[{"frame":2,"key":"ArrowRight","pressed":true},{"frame":20,"key":"Space","pressed":true}]})).unwrap()
     }
