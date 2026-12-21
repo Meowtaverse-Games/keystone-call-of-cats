@@ -243,7 +243,7 @@ pub fn setup(
                 flex_direction: FlexDirection::Column,
                 justify_content: JustifyContent::SpaceBetween,
                 align_items: AlignItems::Stretch,
-                padding: UiRect::axes(Val::Px(ROOT_HORIZONTAL_PADDING), Val::Px(20.0)),
+                padding: UiRect::axes(Val::Px(ROOT_HORIZONTAL_PADDING), Val::Vh(2.0)),
                 ..default()
             },
             BackgroundColor(background_color()),
@@ -637,7 +637,7 @@ fn spawn_hero_section(
             width: Val::Percent(100.0),
             // Keep the header content-sized so the card grid and page controls retain space.
             flex_direction: FlexDirection::Column,
-            row_gap: Val::Px(20.0),
+            row_gap: Val::Vh(1.25),
             ..default()
         })
         .with_children(|hero| {
@@ -806,7 +806,7 @@ fn spawn_stat_card(
     parent
         .spawn((
             Node {
-                padding: UiRect::axes(Val::Px(20.0), Val::Px(14.0)),
+                padding: UiRect::axes(Val::Px(20.0), Val::Vh(1.0)),
                 flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(6.0),
                 border_radius: BorderRadius::all(Val::Px(18.0)),
@@ -922,7 +922,9 @@ fn spawn_stage_cards(
         .spawn(Node {
             width: Val::Percent(100.0),
             flex_grow: 1.0,
-            // Let the row use the space left by the header, tabs, and pager.
+            // Keep the content-sized flex basis when the window is too short, so
+            // the pager follows the cards even if it extends past the window.
+            flex_shrink: 0.0,
             min_height: Val::Px(0.0),
             flex_wrap: FlexWrap::NoWrap,
             row_gap: Val::Px(CARD_GAP),
@@ -945,8 +947,8 @@ fn spawn_stage_cards(
                         min_width: Val::Px(0.0),
                         flex_grow: 1.0,
                         flex_direction: FlexDirection::Column,
-                        row_gap: Val::Px(16.0),
-                        padding: UiRect::all(Val::Px(24.0)),
+                        row_gap: Val::Vh(1.4),
+                        padding: UiRect::axes(Val::Px(24.0), Val::Vh(2.0)),
                         margin: UiRect {
                             bottom: Val::Px(12.0),
                             ..default()
@@ -1433,6 +1435,9 @@ mod tests {
                 (1920, 1080, 1.0),
                 // Leave room for desktop chrome in a shorter window at 175%.
                 (1920, 1120, 1.75),
+                (1920, 1050, 1.75),
+                (1920, 945, 1.75),
+                (960, 540, 1.0),
             ] {
                 let world = app.world_mut();
                 let resolution =
@@ -1467,24 +1472,36 @@ mod tests {
                 ];
                 let context = format!("{locale} {viewport}");
                 let bottom_gap = viewport.y - bounds[3].max.y;
+                let card_to_pager_gap = bounds[3].min.y - card_bounds.max.y;
                 eprintln!(
-                    "{context}: {:?}, bottom gap {bottom_gap:.2}",
-                    bounds.map(|rect| (rect.min.y, rect.height()))
+                    "{context}: {:?}, bottom gap {bottom_gap:.2}, card-to-pager gap {card_to_pager_gap:.2}",
+                    bounds.map(|rect| (rect.min.y, rect.height())),
                 );
-                let window_bounds = Rect::from_corners(Vec2::ZERO, viewport);
-                for rect in bounds {
-                    assert!(
-                        rect.size().cmpgt(Vec2::ZERO).all()
-                            && window_bounds.contains(rect.min)
-                            && window_bounds.contains(rect.max),
-                        "{context}: section {rect:?} is empty or outside the window",
-                    );
-                }
                 assert!(
-                    bottom_gap >= 8.0,
-                    "{context}: only {bottom_gap:.2}px below the pagination bar",
+                    card_to_pager_gap >= 0.0,
+                    "{context}: pagination bar overlaps the cards by {:.2}px",
+                    -card_to_pager_gap,
                 );
-                assert_children_fit(world, root, scale, &context);
+                if viewport.y >= 600.0 {
+                    let window_bounds = Rect::from_corners(Vec2::ZERO, viewport);
+                    for rect in bounds {
+                        assert!(
+                            rect.size().cmpgt(Vec2::ZERO).all()
+                                && window_bounds.contains(rect.min)
+                                && window_bounds.contains(rect.max),
+                            "{context}: section {rect:?} is empty or outside the window",
+                        );
+                    }
+                    assert!(
+                        bottom_gap >= 8.0,
+                        "{context}: only {bottom_gap:.2}px below the pagination bar",
+                    );
+                    assert_children_fit(world, root, scale, &context);
+                } else {
+                    for section in [hero, tabs, cards, pager] {
+                        assert_children_fit(world, section, scale, &context);
+                    }
+                }
             }
         }
     }
