@@ -965,6 +965,109 @@ mod tests {
         assert!(world.get::<PlayerGoalDescent>(player).is_none());
     }
 
+    #[test]
+    fn final_goal_waits_for_descent_then_reloads_and_accepts_f3() {
+        use crate::{
+            resources::{
+                design_resolution::LetterboxOffsets, file_storage::FileStorageResource,
+                stage_progress::StageProgress, stage_scripts::StageScripts,
+            },
+            scenes::audio::AudioHandles,
+        };
+        use bevy::{ecs::system::RunSystemOnce, window::PrimaryWindow};
+        use bevy_egui::{EguiContext, EguiUserTextures, PrimaryEguiContext, egui};
+
+        let catalog = StageCatalog::load_from_assets();
+        let last = catalog.stages.last().unwrap();
+        let mut app = build_app(last.load_map());
+        let world = app.world_mut();
+        let mut progression = world.resource_mut::<systems::StageProgressionState>();
+        progression.select_stage(last);
+        progression.clear_reload();
+        world.init_resource::<StageProgress>();
+        world.insert_resource(catalog.clone());
+        world.init_resource::<LetterboxOffsets>();
+        world.init_resource::<AudioHandles>();
+        world.init_resource::<StageScripts>();
+        world.init_resource::<StoneCapabilities>();
+        world.insert_resource(ScriptExecutor::deterministic());
+        world.insert_resource(FileStorageResource::new(Arc::new(replay::NoSaveStorage)));
+        world.spawn((PrimaryWindow, Window::default()));
+        world.init_resource::<EguiUserTextures>();
+        let mut context = EguiContext::default();
+        let ctx = context.get_mut().clone();
+        world.spawn((PrimaryEguiContext, context));
+        let press = |world: &mut World, key| {
+            let mut input = egui::RawInput::default();
+            for pressed in [true, false] {
+                input.events.push(egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed,
+                    repeat: false,
+                    modifiers: default(),
+                });
+            }
+            ctx.begin_pass(input);
+            world.run_system_once(systems::ui).unwrap();
+            ctx.end_pass().drop_without_applying_deltas();
+        };
+
+        let player = inject_goal_contact(world);
+        world.resource_mut::<ScriptEditorState>().controls_enabled = true;
+        world
+            .resource_mut::<PlayerPhysicsParams>()
+            .goal_descent_frames = 2;
+        world
+            .run_system_once(systems::check_goal_completion)
+            .unwrap();
+        app.add_systems(
+            Update,
+            (
+                systems::advance_stage_if_cleared,
+                systems::reload_stage_if_needed,
+            )
+                .chain()
+                .in_set(StageSystemSet::Progression),
+        );
+        app.update();
+        press(app.world_mut(), egui::Key::F3);
+        let editor = app.world().resource::<ScriptEditorState>();
+        assert!(editor.stage_cleared);
+        assert!(!editor.controls_enabled && !editor.stage_clear_popup_open);
+        // Finishing the descent opens the window; idling keeps it open.
+        for _ in 0..2 {
+            app.update();
+            let editor = app.world().resource::<ScriptEditorState>();
+            assert!(editor.stage_clear_popup_open);
+            assert!(!editor.controls_enabled && !editor.stage_cleared);
+        }
+
+        press(app.world_mut(), egui::Key::F3);
+        let editor = app.world().resource::<ScriptEditorState>();
+        assert!(!editor.stage_clear_popup_open && !editor.controls_enabled);
+        app.update();
+        let world = app.world_mut();
+        assert!(world.get::<Player>(player).is_none());
+        assert_eq!(
+            world
+                .resource::<systems::StageProgressionState>()
+                .current_stage_id(),
+            last.id
+        );
+        world
+            .run_system_once(systems::resize_editor_buffers_system)
+            .unwrap();
+        press(world, egui::Key::F3);
+        app.update();
+        let editor = app.world().resource::<ScriptEditorState>();
+        assert!(editor.controls_enabled);
+        assert!(!editor.stage_cleared && !editor.pending_player_reset);
+        press(app.world_mut(), egui::Key::F3);
+        app.update();
+        assert!(!app.world().resource::<ScriptEditorState>().controls_enabled);
+    }
+
     fn product_stage_scenario(stage: &str) -> Scenario {
         serde_json::from_value(serde_json::json!({"stage":stage,"seed_start":17,"seed_count":1,"max_frames":120,"inputs":[{"frame":2,"key":"ArrowRight","pressed":true},{"frame":20,"key":"Space","pressed":true}]})).unwrap()
     }

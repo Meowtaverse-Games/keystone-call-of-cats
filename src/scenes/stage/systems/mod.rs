@@ -481,11 +481,7 @@ pub fn setup(mut commands: Commands, mut params: StageSetupParams) {
         Some(editor) => {
             editor.set_tutorial_for_stage(&current_stage_id);
             editor.set_command_help_for_stage(&current_stage_id);
-            editor.controls_enabled = false;
-            editor.pending_player_reset = false;
-            editor.stage_cleared = false;
-            editor.stage_clear_popup_open = false;
-            editor.active_programs.clear();
+            editor.reset_run();
             editor.buffers.clear();
         }
         None => ui::init_editor_state(&mut commands, &current_stage_id),
@@ -597,6 +593,7 @@ pub fn advance_stage_if_cleared(
 
     // Persist completion even at the catalog end so appended stages can unlock.
     progress.clear(progression.current_stage_id());
+    editor_state.reset_run();
 
     if progression.advance(&stage_catalog) {
         let stage_label = progression
@@ -609,17 +606,13 @@ pub fn advance_stage_if_cleared(
             &[("stage", stage_label.as_str())],
         ));
         info!("Advancing to next stage");
-        editor_state.controls_enabled = false;
-        editor_state.pending_player_reset = false;
     } else {
         info!("No more stages to advance to");
-        editor_state.controls_enabled = false;
-        editor_state.pending_player_reset = false;
+        editor_state.stage_clear_popup_open = true;
         editor_state.last_run_feedback = Some(tr(&localization, "stage-ui-feedback-complete"));
     }
 
     progress.last_played_stage_id = Some(progression.current_stage_id());
-    editor_state.stage_cleared = false;
 }
 
 #[derive(SystemParam)]
@@ -714,9 +707,7 @@ pub fn reload_stage_if_needed(mut commands: Commands, mut params: StageReloadPar
 
     if let Some(editor) = params.editor_state.as_deref_mut() {
         info!("Setting up editor state for reloaded stage");
-        editor.controls_enabled = false;
-        editor.pending_player_reset = false;
-        editor.stage_cleared = false;
+        editor.reset_run();
         editor.set_tutorial_for_stage(&stage_id);
         editor.set_command_help_for_stage(&stage_id);
         editor.buffers.clear();
@@ -827,62 +818,88 @@ mod tests {
         assert!(!progression.take_pending_reload());
     }
 
+    fn clear_stage(catalog: &StageCatalog, stage: &StageMeta) -> World {
+        let mut progression = StageProgressionState::default();
+        progression.select_stage(stage);
+        progression.clear_reload();
+        let mut world = World::new();
+        world.insert_resource(progression);
+        world.insert_resource(ScriptEditorState {
+            stage_cleared: true,
+            controls_enabled: true,
+            pending_player_reset: true,
+            ..default()
+        });
+        world.insert_resource(StageProgress::default());
+        world.insert_resource(catalog.clone());
+        // Without locale assets, tr returns the message key.
+        world.insert_resource(Localization::new());
+        world.run_system_once(advance_stage_if_cleared).unwrap();
+        world
+    }
+
     #[test]
     fn clearing_catalog_stages_sets_feedback_and_unlocks_next_id() {
         let catalog = StageCatalog::load_from_assets();
-        let last_id = catalog.stages.last().unwrap().id.clone();
         for stage in catalog.iter() {
-            let mut progression = StageProgressionState::default();
-            progression.select_stage(stage);
-            progression.clear_reload();
-            let mut world = World::new();
-            world.insert_resource(progression);
-            world.insert_resource(ScriptEditorState {
-                stage_cleared: true,
-                controls_enabled: true,
-                pending_player_reset: true,
-                ..default()
-            });
-            world.insert_resource(StageProgress::default());
-            world.insert_resource(catalog.clone());
-            // Without locale assets, tr returns the message key, identifying the
-            // feedback branch without requiring an asset server or rendering.
-            world.insert_resource(Localization::new());
-
-            world.run_system_once(advance_stage_if_cleared).unwrap();
-
+            let world = clear_stage(&catalog, stage);
             let editor = world.resource::<ScriptEditorState>();
             let progression = world.resource::<StageProgressionState>();
-            let expected_feedback = if stage.id == last_id {
-                assert_eq!(progression.current_stage_id(), last_id);
-                assert!(!progression.pending_reload);
-                "stage-ui-feedback-complete"
-            } else {
-                assert_eq!(
-                    progression.current_stage_id(),
-                    catalog.next_stage(&stage.id).unwrap().id.clone()
-                );
+            let expected_feedback = if let Some(next) = catalog.next_stage(&stage.id) {
+                assert_eq!(progression.current_stage_id(), next.id);
                 assert!(progression.pending_reload);
+                assert!(!editor.stage_clear_popup_open);
                 "stage-ui-feedback-advance"
+            } else {
+                assert_eq!(progression.current_stage_id(), stage.id);
+                assert!(!progression.pending_reload);
+                assert!(editor.stage_clear_popup_open);
+                "stage-ui-feedback-complete"
             };
             assert_eq!(editor.last_run_feedback.as_deref(), Some(expected_feedback));
             assert!(!editor.controls_enabled);
             assert!(!editor.pending_player_reset);
             assert!(!editor.stage_cleared);
+            let progress = world.resource::<StageProgress>();
             assert_eq!(
-                world
-                    .resource::<StageProgress>()
-                    .last_played_stage_id
-                    .as_ref(),
+                progress.last_played_stage_id.as_ref(),
                 Some(&progression.current_stage_id())
             );
-            assert!(
-                world
-                    .resource::<StageProgress>()
-                    .cleared
-                    .contains(&stage.id)
-            );
+            assert_eq!(progress.cleared, [stage.id.clone()].into());
         }
+    }
+
+    #[test]
+    fn final_clear_does_not_unlock_missing_or_unpublished_stages() {
+        let catalog = StageCatalog::load_from_assets();
+        let last = catalog.stages.last().unwrap();
+        let mut categories = catalog.categories;
+        let last_id = last.id.clone();
+        let mut draft = last.clone();
+        draft.id = "draft".into();
+        draft.published = false;
+        draft.unlocked = false;
+        // Keep the same final stage in both builds, even when the draft is visible.
+        categories.insert(
+            0,
+            StageCategory {
+                id: "preview".into(),
+                unlock_after: Some(last_id.clone()),
+                stages: vec![draft.clone()],
+            },
+        );
+        let catalog = StageCatalog::new(categories);
+        assert_eq!(
+            catalog.stage_by_id(&draft.id).is_some(),
+            cfg!(feature = "experimental")
+        );
+        assert!(catalog.next_stage(&last_id).is_none());
+
+        let world = clear_stage(&catalog, catalog.stage_by_id(&last_id).unwrap());
+        let progress = world.resource::<StageProgress>();
+        assert_eq!(progress.cleared, [last_id].into());
+        assert!(!progress.is_unlocked(&catalog, &"missing".into()));
+        assert!(!progress.is_unlocked(&catalog, &draft.id));
     }
 
     #[test]

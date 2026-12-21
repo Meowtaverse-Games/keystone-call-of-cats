@@ -133,6 +133,11 @@ stage-ui-clear-window-title = ステージクリア!
 stage-ui-clear-heading = ゴールに到達しました。
 stage-ui-clear-body = 次の挑戦へ進む前に少し休憩しましょう。
 stage-ui-clear-ok = OK
+stage-ui-complete-window-title = 全ステージクリア！
+stage-ui-complete-heading = おめでとう！
+stage-ui-complete-body = すべてのステージをクリアしました。遊んでくれてありがとう！
+stage-ui-complete-select = ステージ選択へ
+stage-ui-complete-replay = もう一度遊ぶ
 
 stage-ui-command-help-button = コマンド説明
 stage-ui-command-help-title = コマンド説明

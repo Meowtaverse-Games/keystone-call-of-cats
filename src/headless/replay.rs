@@ -23,7 +23,7 @@ use bevy_egui::{
 use bevy_fluent::prelude::{FluentPlugin, Locale, LocalizationBuilder};
 
 /// UI dependencies never reach a disk/cloud storage implementation in replay.
-struct NoSaveStorage;
+pub(super) struct NoSaveStorage;
 impl FileStorage for NoSaveStorage {
     fn load(&self, _: &str) -> std::result::Result<Option<Vec<u8>>, FileError> {
         Ok(None)
