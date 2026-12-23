@@ -12,7 +12,11 @@ stage-move-01-text = 这里是位于某座森林地下的洞窟。
     按 F3(运行) 键开始。
 
 
-stage-move-01-description = ...
+stage-move-01-description = 这一层不需要给石头编写命令也能前进。
+    按 F3(运行) 键后，就可以活动自己的身体。
+    
+    左右移动：左右方向键（或 A / D 键）
+    跳跃：空格键（或 W / 上方向键）
 
 
 stage-move-02-text = 向地下前进，途中被一块大石头挡住了去路。
@@ -30,7 +34,7 @@ stage-move-02-text = 向地下前进，途中被一块大石头挡住了去路�
 
 
 stage-move-02-description = 要让石头向下移动，试着写 `{$move-down}` 这个命令。
-    如下编写并运行，石头会向上移动。
+    如下编写并运行，石头会向下移动。
     
     {$move-down}
 
@@ -40,10 +44,10 @@ stage-move-03-text = 无法跳过的悬崖挡住了去路。
     但是使用刚才的命令的力量，如果你骑上这块石头，也许它能把你运到对面。
     你可以连续编写让石头向右移动的命令。
     ____
-    为了到达对面的立足点，这里也请参考 F4(说明) 键，写出你想要的命令吧。
+    为了到达对面的立足点，这里也请参考 F4(命令说明) 键，写出你想要的命令吧。
 
 
-stage-move-03-description = 石头不仅可以向上，还可以向下、向左、向右移动。
+stage-move-03-description = 石头不仅可以向下，还可以向上、向左、向右移动。
     
     上: `{$move-up}`
     下: `{$move-down}`
@@ -89,7 +93,7 @@ stage-move-04-description = 石头可以上下左右移动。
 
 stage-move-05-text = 想作为立足点的石头在稍微远一点的地方。
     为了让石头稍微等一下再移动，试着使用 sleep 命令吧。
-    ___
+    ____
     请通过 F4(命令说明) 键确认具体说明。
 
 
@@ -123,7 +127,7 @@ stage-move-06-description = 如果想让石头一直向上移动，使用 loop �
     
     {$loop-example2}
     
-    这样写，石头会一直重复向右移动、等待1秒的动作。
+    这样写，石头会一直重复向上移动、等待1秒的动作。
     
     -- 目前为止的命令 --
     
@@ -132,6 +136,9 @@ stage-move-06-description = 如果想让石头一直向上移动，使用 loop �
     下: `{$move-down}`
     左: `{$move-left}`
     右: `{$move-right}`
+    
+    其他
+    等待指定秒数: `{$sleep}`
 
 
 # 基础 2
@@ -142,7 +149,7 @@ stage-sense-01-text = 石头的样子似乎和以前不一样了。
 
 
 stage-sense-01-description = 代替 sleep 命令，可以使用 is_touched 命令。
-    如下组合 loop 和 if 语句，可以判定是否与玩家及其接触，并且可以在接触期间让石头向想移动的方向移动。
+    如下组合 loop 和 if 语句，可以判定是否与玩家接触，并且可以在接触期间让石头向想移动的方向移动。
     
     {$is-touched-example}
     
@@ -158,14 +165,11 @@ stage-sense-01-description = 代替 sleep 命令，可以使用 is_touched 命�
     右: `{$move-right}`
 
 
-stage-sense-02-text = 来到了迷宫一样的楼层。
-    石头具有判定功能，可以检查上下左右方向是否有可移动的地方，或者是否为空。
-    ____
-    利用 is_empty 判定功能，一边判断该走哪条路，一边引导玩家到达终点吧。
+stage-sense-02-text = 涌出的水挡住了玩家的去路。等一会儿水就会停下，好好利用刚才学过的 is_touched 判定吧。
 
 
 stage-sense-02-description = 代替 sleep 命令，可以使用 is_touched 命令。
-    如下组合 loop 和 if 语句，可以判定是否与玩家及其接触，并且可以在接触期间让石头向想移动的方向移动。
+    如下组合 loop 和 if 语句，可以判定是否与玩家接触，并且可以在接触期间让石头向想移动的方向移动。
     
     {$is-touched-example}
     
@@ -207,8 +211,8 @@ stage-dig-01-description = 使用 dig 命令可以在指定方向进行挖掘。
     等待指定秒数: `{$sleep}`
 
 
-stage-dig-02-text = 这一层，石头的去路被周围的岩石堵住了。
-    结合前一关学到的 dig 和移动的 move，让岩石逃脱吧。
+stage-dig-02-text = 这一层似乎有好几处需要挖掘的地方。
+    结合前一关学到的 dig 和 move，开辟道路吧。
 
 
 stage-dig-02-description = 使用 dig 命令可以在指定方向进行挖掘。就像移动石头一样，输入方向来指定挖掘方向。
@@ -471,4 +475,29 @@ stage-dig-04-name = { stage-category-dig-name } {$number}
 stage-dig-04-text = 这一层空洞和岩石交错分布。
     只在必要时使用只能用5次的 dig 命令，用 is_empty 检查，高效地前进吧。
 
-stage-dig-04-description = ...
+stage-dig-04-description = 使用 is_empty 可以检查石头的上下左右是否为空（没有岩石等东西）。
+    使用时填入想检查的方向。若要检查石头下方是否为空，请这样写：
+    {$is-empty-down}
+    
+    与 if 语句组合，就可以写出“为空就移动，只有遇到岩石时才挖掘”的程序。
+    
+    {$is-empty-example}
+    
+    dig 只能使用5次，所以在空的地方不要挖掘，直接移动吧。
+    
+    -- 目前为止的命令 --
+    
+    石头的移动
+    上: `{$move-up}`
+    下: `{$move-down}`
+    左: `{$move-left}`
+    右: `{$move-right}`
+    
+    挖掘
+    挖掘下方: `{$dig-down}`
+    
+    判定
+    玩家是否触碰石头: `{$is-touched}`
+    
+    其他
+    等待指定秒数: `{$sleep}`
