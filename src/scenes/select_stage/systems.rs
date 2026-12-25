@@ -243,8 +243,7 @@ pub fn setup(
                 flex_direction: FlexDirection::Column,
                 justify_content: JustifyContent::SpaceBetween,
                 align_items: AlignItems::Stretch,
-                padding: UiRect::axes(Val::Px(ROOT_HORIZONTAL_PADDING), Val::Px(32.0)),
-                // row_gap: Val::Px(SECTION_SPACING * 1.25),
+                padding: UiRect::axes(Val::Px(ROOT_HORIZONTAL_PADDING), Val::Vh(2.0)),
                 ..default()
             },
             BackgroundColor(background_color()),
@@ -638,7 +637,7 @@ fn spawn_hero_section(
             width: Val::Percent(100.0),
             // Keep the header content-sized so the card grid and page controls retain space.
             flex_direction: FlexDirection::Column,
-            row_gap: Val::Px(20.0),
+            row_gap: Val::Vh(1.25),
             ..default()
         })
         .with_children(|hero| {
@@ -807,7 +806,7 @@ fn spawn_stat_card(
     parent
         .spawn((
             Node {
-                padding: UiRect::axes(Val::Px(20.0), Val::Px(14.0)),
+                padding: UiRect::axes(Val::Px(20.0), Val::Vh(1.0)),
                 flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(6.0),
                 border_radius: BorderRadius::all(Val::Px(18.0)),
@@ -923,13 +922,17 @@ fn spawn_stage_cards(
         .spawn(Node {
             width: Val::Percent(100.0),
             flex_grow: 1.0,
+            // Keep the content-sized flex basis when the window is too short, so
+            // the pager follows the cards even if it extends past the window.
+            flex_shrink: 0.0,
+            min_height: Val::Px(0.0),
             flex_wrap: FlexWrap::NoWrap,
             row_gap: Val::Px(CARD_GAP),
             column_gap: Val::Px(CARD_GAP),
             justify_content: JustifyContent::FlexStart,
             align_items: AlignItems::FlexStart,
             margin: UiRect {
-                top: Val::Px(20.0),
+                top: Val::Px(8.0),
                 ..default()
             },
             ..default()
@@ -944,8 +947,8 @@ fn spawn_stage_cards(
                         min_width: Val::Px(0.0),
                         flex_grow: 1.0,
                         flex_direction: FlexDirection::Column,
-                        row_gap: Val::Px(16.0),
-                        padding: UiRect::all(Val::Px(24.0)),
+                        row_gap: Val::Vh(1.4),
+                        padding: UiRect::axes(Val::Px(24.0), Val::Vh(2.0)),
                         margin: UiRect {
                             bottom: Val::Px(12.0),
                             ..default()
@@ -1111,10 +1114,6 @@ fn spawn_bottom_bar(parent: &mut ChildSpawnerCommands, font: &Handle<Font>, init
                 align_items: AlignItems::Center,
                 column_gap: Val::Px(20.0),
                 padding: UiRect::axes(Val::Px(8.0), Val::Px(8.0)),
-                margin: UiRect {
-                    bottom: Val::Px(24.0),
-                    ..default()
-                },
                 border: UiRect::all(Val::Px(1.0)),
                 border_radius: BorderRadius::all(Val::Px(28.0)),
                 ..default()
@@ -1271,14 +1270,241 @@ fn disabled_accent_color() -> Color {
 mod tests {
     use super::*;
     use bevy::{
+        camera::RenderTargetInfo,
+        ecs::system::RunSystemOnce,
         input::{
             InputPlugin,
             touch::{TouchInput, TouchPhase},
         },
-        window::WindowResolution,
+        picking::DefaultPickingPlugins,
+        text::{TextLayoutInfo, TextPlugin},
+        ui::UiPlugin,
+        window::{WindowPlugin, WindowResolution},
     };
+    use bevy_fluent::{BundleAsset, FluentPlugin};
+
+    use crate::scenes::assets::DEFAULT_GROUP;
 
     const MINIMUM_DESKTOP_VIEWPORT_WIDTH: f32 = 960.0;
+
+    fn stage_select_layout_app(locale: &str) -> App {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            AssetPlugin {
+                file_path: format!("{}/assets", env!("CARGO_MANIFEST_DIR")),
+                watch_for_changes_override: Some(false),
+                ..default()
+            },
+            InputPlugin,
+            WindowPlugin::default(),
+            DefaultPickingPlugins,
+            TextPlugin,
+            UiPlugin,
+            FluentPlugin,
+        ))
+        .init_asset::<Image>()
+        .init_asset::<TextureAtlasLayout>()
+        .init_resource::<ClearColor>()
+        .init_resource::<LetterboxOffsets>()
+        .insert_resource(LetterboxVisibility(true))
+        .init_resource::<OptionsOverlayState>()
+        .init_resource::<StageProgress>()
+        .insert_resource(StageCatalog::load_from_assets())
+        .insert_resource(Locale::new(locale.parse().unwrap()));
+
+        let server = app.world().resource::<AssetServer>();
+        let bundles = [
+            server.load::<BundleAsset>(format!("locales/{locale}/main.ftl.ron")),
+            server.load::<BundleAsset>("locales/en-US/main.ftl.ron"),
+        ];
+        let fonts: Vec<_> = DEFAULT_GROUP
+            .fonts
+            .iter()
+            .map(|&(key, path)| (key, server.load::<Font>(path)))
+            .collect();
+        app.finish();
+        app.cleanup();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        loop {
+            app.update();
+            let world = app.world();
+            if bundles
+                .iter()
+                .all(|bundle| world.resource::<Assets<BundleAsset>>().contains(bundle))
+                && fonts
+                    .iter()
+                    .all(|(_, font)| world.resource::<Assets<Font>>().contains(font))
+            {
+                break;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "{locale}: stage select fonts or translations did not load"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+
+        let mut localization = Localization::new();
+        for bundle in &bundles {
+            localization.insert(
+                bundle,
+                app.world()
+                    .resource::<Assets<BundleAsset>>()
+                    .get(bundle)
+                    .unwrap(),
+            );
+        }
+        let mut asset_store = AssetStore::default();
+        for (key, font) in fonts {
+            asset_store.insert_font(key, font);
+        }
+        app.insert_resource(localization)
+            .insert_resource(asset_store);
+        app
+    }
+
+    fn logical_rect(world: &World, entity: Entity, scale: f32) -> Rect {
+        let node = world.get::<ComputedNode>(entity).unwrap();
+        let transform = world.get::<UiGlobalTransform>(entity).unwrap();
+        Rect::from_center_size(transform.translation / scale, node.size() / scale)
+    }
+
+    fn assert_children_fit(world: &World, parent: Entity, scale: f32, context: &str) {
+        let Some(children) = world.get::<Children>(parent) else {
+            return;
+        };
+        let bounds = logical_rect(world, parent, scale);
+        let axis =
+            usize::from(world.get::<Node>(parent).unwrap().flex_direction == FlexDirection::Column);
+        let pixel = Vec2::splat(1.0 / scale);
+        let mut previous_end = bounds.min[axis];
+        for child in children.iter() {
+            let node = world.get::<Node>(child).unwrap();
+            // The glows and title shadow are deliberately outside the flex flow.
+            if node.display == Display::None || node.position_type == PositionType::Absolute {
+                continue;
+            }
+            let rect = logical_rect(world, child, scale);
+            assert!(
+                rect.min.cmpge(bounds.min - pixel).all()
+                    && rect.max.cmple(bounds.max + pixel).all()
+                    && rect.min[axis] + pixel[axis] >= previous_end,
+                "{context}: {child:?} {rect:?} overflows {parent:?} {bounds:?} or overlaps its sibling",
+            );
+            if let Some(text) = world.get::<TextLayoutInfo>(child) {
+                assert!(
+                    !text.glyphs.is_empty() && text.size.cmple(rect.size() + pixel).all(),
+                    "{context}: text {:?} at {child:?} does not fit in {rect:?}",
+                    world.get::<Text>(child),
+                );
+            }
+            previous_end = rect.max[axis];
+            assert_children_fit(world, child, scale, context);
+        }
+    }
+
+    #[test]
+    fn stage_select_layout_fits_desktop_viewports() {
+        for locale in ["ja-JP", "en-US", "zh-Hans"] {
+            let mut app = stage_select_layout_app(locale);
+            let world = app.world_mut();
+            let window = world
+                .query_filtered::<Entity, With<PrimaryWindow>>()
+                .single(world)
+                .unwrap();
+            let camera = world.spawn(Camera2d).id();
+            world.run_system_once(setup).unwrap();
+            let root = world
+                .query_filtered::<Entity, With<StageSelectRoot>>()
+                .single(world)
+                .unwrap();
+            let sections: Vec<_> = world
+                .get::<Children>(root)
+                .unwrap()
+                .iter()
+                .filter(|&child| {
+                    world.get::<Node>(child).unwrap().position_type == PositionType::Relative
+                })
+                .collect();
+            let [hero, tabs, cards, pager] = sections.try_into().unwrap();
+
+            for (width, height, scale) in [
+                (1920, 1200, 1.75),
+                (1280, 720, 1.0),
+                (1920, 1080, 1.0),
+                // Leave room for desktop chrome in a shorter window at 175%.
+                (1920, 1120, 1.75),
+                (1920, 1050, 1.75),
+                (1920, 945, 1.75),
+                (960, 540, 1.0),
+            ] {
+                let world = app.world_mut();
+                let resolution =
+                    WindowResolution::new(width, height).with_scale_factor_override(scale);
+                let viewport = resolution.size();
+                // Supply the target information the renderer normally copies from the window.
+                world
+                    .get_mut::<Camera>(camera)
+                    .unwrap()
+                    .computed
+                    .target_info = Some(RenderTargetInfo {
+                    physical_size: resolution.physical_size(),
+                    scale_factor: resolution.scale_factor(),
+                });
+                world.get_mut::<Window>(window).unwrap().resolution = resolution;
+                app.update();
+
+                let world = app.world();
+                let card_bounds = world
+                    .get::<Children>(cards)
+                    .unwrap()
+                    .iter()
+                    .filter(|&card| world.get::<Node>(card).unwrap().display != Display::None)
+                    .map(|card| logical_rect(world, card, scale))
+                    .reduce(|bounds, card| bounds.union(card))
+                    .unwrap();
+                let bounds = [
+                    logical_rect(world, hero, scale),
+                    logical_rect(world, tabs, scale),
+                    card_bounds,
+                    logical_rect(world, pager, scale),
+                ];
+                let context = format!("{locale} {viewport}");
+                let bottom_gap = viewport.y - bounds[3].max.y;
+                let card_to_pager_gap = bounds[3].min.y - card_bounds.max.y;
+                eprintln!(
+                    "{context}: {:?}, bottom gap {bottom_gap:.2}, card-to-pager gap {card_to_pager_gap:.2}",
+                    bounds.map(|rect| (rect.min.y, rect.height())),
+                );
+                assert!(
+                    card_to_pager_gap >= 0.0,
+                    "{context}: pagination bar overlaps the cards by {:.2}px",
+                    -card_to_pager_gap,
+                );
+                if viewport.y >= 600.0 {
+                    let window_bounds = Rect::from_corners(Vec2::ZERO, viewport);
+                    for rect in bounds {
+                        assert!(
+                            rect.size().cmpgt(Vec2::ZERO).all()
+                                && window_bounds.contains(rect.min)
+                                && window_bounds.contains(rect.max),
+                            "{context}: section {rect:?} is empty or outside the window",
+                        );
+                    }
+                    assert!(
+                        bottom_gap >= 8.0,
+                        "{context}: only {bottom_gap:.2}px below the pagination bar",
+                    );
+                    assert_children_fit(world, root, scale, &context);
+                } else {
+                    for section in [hero, tabs, cards, pager] {
+                        assert_children_fit(world, section, scale, &context);
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn minimum_desktop_viewport_assigns_each_card_a_positive_flex_share() {
