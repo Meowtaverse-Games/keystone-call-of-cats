@@ -1,0 +1,24 @@
+{
+  "stage": "move-06",
+  "seed_start": 1,
+  "seed_count": 5,
+  "programs": [
+    {
+      "stone_index": 0,
+      "language": "Rhai",
+      "code": "move(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"up\");\nmove(\"up\");\nmove(\"up\");\nmove(\"up\");\nloop {\n    move(\"right\");\n}"
+    }
+  ],
+  "inputs": [
+    {"frame": 0, "key": "ArrowRight", "pressed": true},
+    {"frame": 189, "key": "ArrowRight", "pressed": false},
+    {"frame": 1000, "key": "ArrowLeft", "pressed": true},
+    {"frame": 1006, "key": "ArrowLeft", "pressed": false},
+    {"frame": 1900, "key": "ArrowRight", "pressed": true},
+    {"frame": 1910, "key": "Space", "pressed": true},
+    {"frame": 1911, "key": "Space", "pressed": false},
+    {"frame": 2010, "key": "Space", "pressed": true},
+    {"frame": 2011, "key": "Space", "pressed": false}
+  ],
+  "max_frames": 2350
+}

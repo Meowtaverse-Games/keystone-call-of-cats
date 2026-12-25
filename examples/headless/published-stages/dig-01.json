@@ -1,0 +1,24 @@
+{
+  "stage": "dig-01",
+  "seed_start": 1,
+  "seed_count": 5,
+  "programs": [
+    {
+      "stone_index": 0,
+      "language": "Rhai",
+      "code": "dig(\"down\");"
+    }
+  ],
+  "inputs": [
+    {"frame": 0, "key": "ArrowRight", "pressed": true},
+    {"frame": 140, "key": "Space", "pressed": true},
+    {"frame": 141, "key": "Space", "pressed": false},
+    {"frame": 400, "key": "ArrowRight", "pressed": false},
+    {"frame": 1050, "key": "ArrowRight", "pressed": true},
+    {"frame": 1420, "key": "Space", "pressed": true},
+    {"frame": 1421, "key": "Space", "pressed": false},
+    {"frame": 1500, "key": "Space", "pressed": true},
+    {"frame": 1501, "key": "Space", "pressed": false}
+  ],
+  "max_frames": 1750
+}

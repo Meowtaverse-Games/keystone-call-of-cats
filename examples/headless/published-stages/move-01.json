@@ -1,0 +1,26 @@
+{
+  "stage": "move-01",
+  "seed_start": 1,
+  "seed_count": 5,
+  "programs": [],
+  "inputs": [
+    {"frame": 30, "key": "ArrowRight", "pressed": true},
+    {"frame": 60, "key": "Space", "pressed": true},
+    {"frame": 61, "key": "Space", "pressed": false},
+    {"frame": 235, "key": "Space", "pressed": true},
+    {"frame": 236, "key": "Space", "pressed": false},
+    {"frame": 300, "key": "Space", "pressed": true},
+    {"frame": 301, "key": "Space", "pressed": false},
+    {"frame": 405, "key": "Space", "pressed": true},
+    {"frame": 406, "key": "Space", "pressed": false},
+    {"frame": 510, "key": "Space", "pressed": true},
+    {"frame": 511, "key": "Space", "pressed": false},
+    {"frame": 720, "key": "Space", "pressed": true},
+    {"frame": 721, "key": "Space", "pressed": false},
+    {"frame": 810, "key": "Space", "pressed": true},
+    {"frame": 811, "key": "Space", "pressed": false},
+    {"frame": 930, "key": "Space", "pressed": true},
+    {"frame": 931, "key": "Space", "pressed": false}
+  ],
+  "max_frames": 1400
+}
