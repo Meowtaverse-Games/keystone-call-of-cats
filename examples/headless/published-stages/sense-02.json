@@ -1,0 +1,28 @@
+{
+  "stage": "sense-02",
+  "seed_start": 1,
+  "seed_count": 5,
+  "programs": [
+    {
+      "stone_index": 0,
+      "language": "Rhai",
+      "code": "loop {\n    if is_touched() {\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"up\");\n        move(\"right\");\n        move(\"right\");\n        move(\"right\");\n    }\n    move(\"down\");\n}"
+    }
+  ],
+  "inputs": [
+    {"frame": 0, "key": "ArrowRight", "pressed": true},
+    {"frame": 185, "key": "ArrowRight", "pressed": false},
+    {"frame": 220, "key": "ArrowLeft", "pressed": true},
+    {"frame": 330, "key": "ArrowLeft", "pressed": false},
+    {"frame": 390, "key": "ArrowRight", "pressed": true},
+    {"frame": 510, "key": "ArrowRight", "pressed": false},
+    {"frame": 1100, "key": "ArrowRight", "pressed": true},
+    {"frame": 1195, "key": "Space", "pressed": true},
+    {"frame": 1196, "key": "Space", "pressed": false},
+    {"frame": 1245, "key": "ArrowRight", "pressed": false},
+    {"frame": 2430, "key": "ArrowRight", "pressed": true},
+    {"frame": 2435, "key": "Space", "pressed": true},
+    {"frame": 2436, "key": "Space", "pressed": false}
+  ],
+  "max_frames": 3150
+}
