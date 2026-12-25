@@ -1246,6 +1246,7 @@ fn command_help_args(language: Language) -> &'static [(&'static str, &'static st
             ("sleep-1", "sleep(1);"),
             ("sleep-2x5", "sleep(2<<dot>>5);"), // https://github.com/kgv/fluent_content/issues/3
             ("is-touched", "is_touched();"),
+            ("is-empty-down", "is_empty(\"down\")"),
             ("dig-up", "dig(\"up\");"),
             ("dig-down", "dig(\"down\");"),
             ("dig-left", "dig(\"left\");"),
@@ -1259,6 +1260,10 @@ fn command_help_args(language: Language) -> &'static [(&'static str, &'static st
             (
                 "is-touched-example",
                 "loop {\n    if is_touched() {\n        <<dot>><<dot>><<dot>>\n    }\n}",
+            ),
+            (
+                "is-empty-example",
+                "loop {\n    if is_empty(\"down\") {\n        move(\"down\");\n    } else {\n        dig(\"down\");\n    }\n}",
             ),
         ],
         Language::Keystone => &[
@@ -1558,13 +1563,108 @@ pub fn handle_tutorial_overlay_input(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::{BTreeMap, BTreeSet};
+
+    use fluent::{FluentArgs, FluentBundle, FluentResource};
+    use unic_langid::LanguageIdentifier;
+
     use super::{
         Language, MIN_EDITOR_HEIGHT, ScriptEditorState, VplOpen, VplSwitchState, block_language,
         blocks_available, command_help_args, editor_height, vpl_open,
     };
     use crate::{
-        resources::script_engine::KeystoneScriptExecutor, util::script_types::ScriptStepper,
+        resources::{script_engine::KeystoneScriptExecutor, stage_catalog::StageCatalog},
+        util::script_types::ScriptStepper,
     };
+
+    fn locale_ftl(locale: &str, file: &str) -> String {
+        let path = format!(
+            "{}/assets/locales/{locale}/{file}",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{path}: {error}"))
+    }
+
+    fn stage_variables(source: &str, key: &str) -> BTreeSet<String> {
+        let prefix = format!("{key} =");
+        let mut lines = source.lines();
+        let first = lines
+            .find_map(|line| line.strip_prefix(prefix.as_str()))
+            .unwrap_or_else(|| panic!("stages.ftl has no {key}"));
+        // Stage text uses direct variable placeables, for example `{$move-up}`.
+        std::iter::once(first)
+            .chain(lines.take_while(|line| line.starts_with(' ') || line.is_empty()))
+            .flat_map(|line| line.split('{').skip(1))
+            .filter_map(|placeable| placeable.trim_start().strip_prefix('$'))
+            .map(|reference| {
+                reference
+                    .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+                    .next()
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn published_stage_texts_and_help_format_in_all_locales() {
+        let catalog = StageCatalog::load_from_assets();
+        let mut args = FluentArgs::new();
+        for &(name, value) in command_help_args(Language::Rhai) {
+            args.set(name, value);
+        }
+        let mut japanese_help_variables = BTreeMap::new();
+
+        for locale in ["ja-JP", "en-US", "zh-Hans"] {
+            let stages = locale_ftl(locale, "stages.ftl");
+            let id: LanguageIdentifier = locale.parse().unwrap();
+            let mut bundle = FluentBundle::new(vec![id]);
+            for (file, source) in [
+                ("main.ftl", locale_ftl(locale, "main.ftl")),
+                ("stages.ftl", stages.clone()),
+            ] {
+                let resource = FluentResource::try_new(source)
+                    .unwrap_or_else(|(_, errors)| panic!("{locale} {file}: {errors:?}"));
+                bundle
+                    .add_resource(resource)
+                    .unwrap_or_else(|errors| panic!("{locale} {file}: {errors:?}"));
+            }
+
+            for stage in catalog.iter().filter(|stage| stage.published) {
+                for (suffix, format_args) in [("text", None), ("description", Some(&args))] {
+                    let key = format!("stage-{}-{suffix}", stage.id);
+                    let pattern = bundle
+                        .get_message(&key)
+                        .and_then(|message| message.value())
+                        .unwrap_or_else(|| panic!("{locale} has no value for {key}"));
+                    let mut errors = Vec::new();
+                    let text = bundle.format_pattern(pattern, format_args, &mut errors);
+                    assert!(errors.is_empty(), "{locale} {key}: {errors:?}");
+
+                    let variables = stage_variables(&stages, &key);
+                    if suffix == "text" {
+                        assert!(variables.is_empty(), "{locale} {key}: {variables:?}");
+                    } else {
+                        assert!(
+                            text.chars().any(char::is_alphanumeric),
+                            "{locale} {key} is a placeholder: {text:?}"
+                        );
+                        if locale == "ja-JP" {
+                            japanese_help_variables.insert(key.clone(), variables);
+                        } else {
+                            assert_eq!(variables, japanese_help_variables[&key], "{locale} {key}");
+                        }
+                    }
+
+                    for line in text.lines().map(str::trim) {
+                        if !line.is_empty() && line.bytes().all(|byte| byte == b'_') {
+                            assert_eq!(line, "____", "{locale} {key}");
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn keystone_command_help_examples_compile() {

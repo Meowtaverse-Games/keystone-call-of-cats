@@ -12,7 +12,11 @@ stage-move-01-text = This is an underground cave deep within a certain forest.
     Press F3 (Run) to start.
 
 
-stage-move-01-description = ...
+stage-move-01-description = On this level, you can advance without writing any commands for the stone.
+    Press F3 (Run) to start moving your body.
+    
+    Move left/right: Left/Right arrow keys (or A / D)
+    Jump: Space (or W / Up arrow)
 
 
 stage-move-02-text = Proceeding underground, a large stone blocked your path.
@@ -23,14 +27,14 @@ stage-move-02-text = Proceeding underground, a large stone blocked your path.
     
     In the left screen, you can write commands on "how to move".
     Write a command to move the blocking stone "down".
-    How to write it? Press F4 (Command Help) to find out.
+    How to write it? Press F4 (Command reference) to find out.
     Then, press F3 (Run) to move the stone according to your command.
     
     If the stone doesn't move as expected, read the explanation carefully and try again.
 
 
 stage-move-02-description = To move the stone down, try writing the command `{$move-down}`.
-    Writing as follows and running it will move the stone up.
+    Writing as follows and running it will move the stone down.
     
     {$move-down}
 
@@ -40,10 +44,10 @@ stage-move-03-text = A cliff you cannot jump over blocks your way.
     However, using the power of the command from earlier, if you ride this stone, it might carry you to the other side.
     You can write commands for the stone to move right continuously.
     ____
-    To reach the foothold on the other side, try writing commands as you intend, referring to F4 (Help) here as well.
+    To reach the foothold on the other side, try writing commands as you intend, referring to F4 (Command reference) here as well.
 
 
-stage-move-03-description = Stones can be moved not only up but also down, left, and right.
+stage-move-03-description = Stones can be moved not only down but also up, left, and right.
     
     Up: `{$move-up}`
     Down: `{$move-down}`
@@ -89,8 +93,8 @@ stage-move-04-description = Stones can move up, down, left, and right.
 
 stage-move-05-text = The stone you want to use as a foothold is a bit far away.
     Let's use the sleep command to wait a little for the stone to move.
-    ___
-    Check F4 (Command Help) for specific instructions.
+    ____
+    Check F4 (Command reference) for specific instructions.
 
 
 stage-move-05-description = Using the {$sleep} command allows you to control the time until the stone moves.
@@ -112,7 +116,7 @@ stage-move-05-description = Using the {$sleep} command allows you to control the
 
 
 stage-move-06-text = This level seems to require a long movement with the stone.
-    Using a loop statement allows you to move the stone simply, so press F4 (Command Help) to check how to command it.
+    Using a loop statement allows you to move the stone simply, so press F4 (Command reference) to check how to command it.
 
 
 stage-move-06-description = If you want to move the stone up forever, using loop saves you the trouble of writing {$move-up} many times.
@@ -123,7 +127,7 @@ stage-move-06-description = If you want to move the stone up forever, using loop
     
     {$loop-example2}
     
-    Writing this will make the stone repeat moving right and waiting for 1 second forever.
+    Writing this will make the stone repeat moving up and waiting for 1 second forever.
     
     -- Commands so far --
     
@@ -132,6 +136,9 @@ stage-move-06-description = If you want to move the stone up forever, using loop
     Down: `{$move-down}`
     Left: `{$move-left}`
     Right: `{$move-right}`
+    
+    Other
+    Wait for specified seconds: `{$sleep}`
 
 
 # Basics 2
@@ -158,10 +165,7 @@ stage-sense-01-description = Instead of the sleep command, you can use the is_to
     Right: `{$move-right}`
 
 
-stage-sense-02-text = You have reached a maze-like level.
-    The stone has a detection function to check if there is a place to move in the up, down, left, or right directions, or if it is empty.
-    ____
-    Use the detection function is_empty to determine which path to take and guide the player to the goal.
+stage-sense-02-text = Water is gushing out and blocking the player's way. The water stops if you wait a while, so make good use of the is_touched check you just learned.
 
 
 stage-sense-02-description = Instead of the sleep command, you can use the is_touched command.
@@ -184,7 +188,7 @@ stage-sense-02-description = Instead of the sleep command, you can use the is_to
 # Mining
 stage-dig-01-text = The stone is buried. But this stone seems to be a special stone that can dig around it.
     
-    Use the dig command, which allows you to dig around 5 times, to proceed deeper.
+    Use the dig command, which can dig around the stone only 5 times, to go even deeper.
 
 
 stage-dig-01-description = You can use the dig command to dig in a specified direction. Specify the direction just like you do for movement.
@@ -207,8 +211,8 @@ stage-dig-01-description = You can use the dig command to dig in a specified dir
     Wait for specified seconds: `{$sleep}`
 
 
-stage-dig-02-text = In this level, the stone is further blocked by surrounding rocks.
-    Combine dig learned in the previous stage and move to let the rock escape.
+stage-dig-02-text = This level seems to have several spots to dig.
+    Combine dig, learned in the previous stage, with move to clear the way.
 
 
 stage-dig-02-description = You can use the dig command to dig in a specified direction. Specify the direction just like you do for movement.
@@ -447,4 +451,29 @@ stage-dig-04-name = { stage-category-dig-name } {$number}
 stage-dig-04-text = This level alternates between hollows and rocks.
     Use the dig command, which can only be used 5 times, only when necessary, check with is_empty, and proceed efficiently.
 
-stage-dig-04-description = ...
+stage-dig-04-description = With is_empty, you can check whether the space above, below, left, or right of the stone is empty (no rock or anything else there).
+    Give it the direction to check. To check whether the space below the stone is empty, write:
+    {$is-empty-down}
+    
+    Combined with an if statement, you can move when the space is empty and dig only when there is rock.
+    
+    {$is-empty-example}
+    
+    dig can only be used 5 times, so move instead of digging where the way is open.
+    
+    -- Commands so far --
+    
+    Stone Movement
+    Up: `{$move-up}`
+    Down: `{$move-down}`
+    Left: `{$move-left}`
+    Right: `{$move-right}`
+    
+    Digging
+    Dig below: `{$dig-down}`
+    
+    Checks
+    Check if player touches stone: `{$is-touched}`
+    
+    Other
+    Wait for specified seconds: `{$sleep}`
