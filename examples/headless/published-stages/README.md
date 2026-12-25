@@ -20,5 +20,6 @@ CARGO_BUILD_JOBS=4 CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_U
 各 JSON は製品の `stage` を指定し、同じ石のプログラムと記録済みのキー操作で
 seed 1〜5 を `--headless-verify` する。表の各セルは 0 始まりのゴールフレーム、
 未クリアなら終了理由。全 60 件クリアでのみ終了コード 0 を返す。
+現在は `dig-01` の seed 1 が未解決のため、終了コードは必ず 1 になる。
 詳細は `target/published-<id>.json` と
 [面ごとのコード・操作・検証記録](../../../docs/published-stage-solutions.md) を参照。
