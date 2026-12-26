@@ -1395,6 +1395,16 @@ fn hide_tutorial_overlays(
     }
 }
 
+fn tutorial_font(asset_store: &AssetStore, localization: &Localization) -> Option<Handle<Font>> {
+    if localization.locales().next() == Some(&unic_langid::langid!("zh-Hans")) {
+        if let Some(font) = asset_store.font(FontKey::Chinese) {
+            return Some(font);
+        }
+        warn!("Tutorial: Chinese font is missing, falling back to default");
+    }
+    asset_store.font(FontKey::Default)
+}
+
 pub fn spawn_tutorial_overlay(
     commands: &mut Commands,
     asset_store: &AssetStore,
@@ -1402,7 +1412,7 @@ pub fn spawn_tutorial_overlay(
     dialog: &TutorialDialog,
     letterbox_offsets: &LetterboxOffsets,
 ) {
-    let Some(font) = asset_store.font(FontKey::Default) else {
+    let Some(font) = tutorial_font(asset_store, localization) else {
         warn!("Tutorial overlay: default font is missing");
         return;
     };
@@ -1512,7 +1522,7 @@ pub fn spawn_tutorial_start_hint(
     localization: &Localization,
     letterbox_offsets: &LetterboxOffsets,
 ) {
-    let Some(font) = asset_store.font(FontKey::Default) else {
+    let Some(font) = tutorial_font(asset_store, localization) else {
         warn!("Tutorial start hint: default font is missing");
         return;
     };
@@ -1609,6 +1619,9 @@ pub fn handle_tutorial_overlay_input(
         }
     }
 }
+
+#[cfg(test)]
+mod tutorial_tests;
 
 #[cfg(test)]
 mod tests {
