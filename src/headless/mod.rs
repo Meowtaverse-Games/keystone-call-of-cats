@@ -327,6 +327,10 @@ pub(super) fn build_app_at_scale(map: Map, scale: f32) -> App {
 }
 
 fn build_app_with_physics(map: Map, scale: f32, physics: PlayerPhysicsParams) -> App {
+    finish_app(stage_app(map, scale, physics))
+}
+
+fn stage_app(map: Map, scale: f32, physics: PlayerPhysicsParams) -> App {
     let mut app = App::new();
     app.add_plugins((
         MinimalPlugins.set(TaskPoolPlugin {
@@ -398,6 +402,10 @@ fn build_app_with_physics(map: Map, scale: f32, physics: PlayerPhysicsParams) ->
     app.world_mut()
         .resource_mut::<NextState<GameState>>()
         .set(GameState::Stage);
+    app
+}
+
+fn finish_app(mut app: App) -> App {
     app.finish();
     app.cleanup();
     // Same tree optimization algorithm, run inline: worlds already run in parallel
@@ -930,6 +938,80 @@ mod tests {
         scenario.ron_path = Some(format!("examples/headless/fixtures/stage-{stage}.ron").into());
         scenario
     }
+    #[test]
+    fn mossy_rock_can_be_dug_reset_and_dug_again() {
+        use crate::scenes::stage::components::DugTile;
+        use bevy::{
+            camera::visibility::VisibilityPlugin, mesh::skinning::SkinnedMeshInverseBindposes,
+        };
+
+        // Published dig-01 seed 1 has moss directly below the stone.
+        let scenario: Scenario = serde_json::from_str(include_str!(
+            "../../examples/headless/published-stages/dig-01.json"
+        ))
+        .unwrap();
+        let map = load_map(&scenario, 1).unwrap();
+        let mut app = stage_app(map, 1.0, PlayerPhysicsParams::embedded());
+        app.init_asset::<SkinnedMeshInverseBindposes>()
+            .add_plugins(VisibilityPlugin);
+        let mut app = finish_app(app);
+        let world = app.world_mut();
+        let stone = world
+            .query_filtered::<&GlobalTransform, With<StoneRune>>()
+            .single(world)
+            .unwrap()
+            .translation();
+        let target =
+            stone.truncate() - Vec2::Y * world.resource::<StageGridMetrics>().local_tile_size.y;
+        let (rock, moss) = {
+            let mut sprites = world.query::<(Entity, &Sprite, &GlobalTransform)>();
+            let mut at_target = |ids: std::ops::Range<usize>| {
+                sprites
+                    .iter(world)
+                    .find(|(_, sprite, transform)| {
+                        sprite
+                            .texture_atlas
+                            .as_ref()
+                            .is_some_and(|atlas| ids.contains(&atlas.index))
+                            && transform.translation().truncate().abs_diff_eq(target, 0.01)
+                    })
+                    .map(|(entity, _, transform)| (entity, *transform))
+                    .expect("expected sprite under the stone")
+            };
+            let (rock, rock_transform) = at_target(235..237);
+            let (moss, moss_transform) = at_target(224..226);
+            assert_eq!(moss_transform.scale(), rock_transform.scale());
+            assert_eq!(
+                moss_transform.translation().z,
+                rock_transform.translation().z + 2.5
+            );
+            (rock, moss)
+        };
+
+        let check = |world: &World, dug: bool| {
+            assert_eq!(world.get::<DugTile>(rock).is_some(), dug);
+            assert_eq!(world.get::<Collider>(rock).is_some(), !dug);
+            for entity in [rock, moss] {
+                assert_eq!(
+                    world.get::<InheritedVisibility>(entity).unwrap().get(),
+                    !dug
+                );
+            }
+        };
+        check(world, false);
+        for _ in 0..2 {
+            start_programs(app.world_mut(), &scenario).unwrap();
+            app.update();
+            check(app.world(), false);
+            for _ in 0..60 {
+                app.update();
+            }
+            check(app.world(), true);
+        }
+        assert!(app.world().get::<Collider>(moss).is_none());
+        assert!(app.world().get::<RigidBody>(moss).is_none());
+    }
+
     #[test]
     fn default_player_motion_matches_pre_parameterization_baselines() {
         let baseline: serde_json::Value = serde_json::from_str(

@@ -245,32 +245,24 @@ fn spawn_tiles_with_rng(
                     continue;
                 }
                 if kind != TileKind::DynamicSolid {
-                    parent.spawn((
+                    let mut rock = parent.spawn((
                         StageTile,
                         kind,
                         image,
                         transform,
                         RigidBody::Static,
-                        Collider::compound(shapes.clone()),
+                        Collider::compound(shapes),
                     ));
-                }
 
-                if kind == TileKind::Solid && rng.random_bool(0.3) {
-                    let Some(moss_image) = image_from_tileset(&tileset, rng.random_range(224..226))
-                    else {
-                        continue;
-                    };
-                    let transform = transform.with_translation(Vec3::new(tile_x, tile_y, -2.5));
-                    parent.spawn((
-                        StageTile,
-                        moss_image,
-                        transform,
-                        RigidBody::Static,
-                        Collider::compound(shapes.clone()),
-                    ));
-                }
-
-                if kind == TileKind::DynamicSolid {
+                    // The rock owns collision and visibility. Inherit its scale and offset only Z.
+                    if kind == TileKind::Solid
+                        && rng.random_bool(0.3)
+                        && let Some(moss_image) =
+                            image_from_tileset(&tileset, rng.random_range(224..226))
+                    {
+                        rock.with_child((moss_image, Transform::from_xyz(0.0, 0.0, 2.5)));
+                    }
+                } else {
                     let Some(wall_image) = image_from_tileset(&tileset, rng.random_range(235..237))
                     else {
                         continue;
@@ -284,7 +276,7 @@ fn spawn_tiles_with_rng(
                         wall_image,
                         transform,
                         RigidBody::Static,
-                        Collider::compound(shapes.clone()),
+                        Collider::compound(shapes),
                     ));
                 }
             }

@@ -9,34 +9,6 @@
       "code": "loop {\n    if is_empty(\"down\") {\n        move(\"down\");\n    } else {\n        dig(\"down\");\n    }\n}"
     }
   ],
-  "seed_inputs": {
-    "3": [
-      {"frame": 0, "key": "ArrowRight", "pressed": true},
-      {"frame": 200, "key": "Space", "pressed": true},
-      {"frame": 201, "key": "Space", "pressed": false},
-      {"frame": 245, "key": "Space", "pressed": true},
-      {"frame": 246, "key": "Space", "pressed": false},
-      {"frame": 365, "key": "Space", "pressed": true},
-      {"frame": 366, "key": "Space", "pressed": false},
-      {"frame": 444, "key": "ArrowRight", "pressed": false},
-      {"frame": 480, "key": "ArrowRight", "pressed": true},
-      {"frame": 640, "key": "Space", "pressed": true},
-      {"frame": 641, "key": "Space", "pressed": false}
-    ],
-    "5": [
-      {"frame": 0, "key": "ArrowRight", "pressed": true},
-      {"frame": 200, "key": "Space", "pressed": true},
-      {"frame": 201, "key": "Space", "pressed": false},
-      {"frame": 245, "key": "Space", "pressed": true},
-      {"frame": 246, "key": "Space", "pressed": false},
-      {"frame": 365, "key": "Space", "pressed": true},
-      {"frame": 366, "key": "Space", "pressed": false},
-      {"frame": 444, "key": "ArrowRight", "pressed": false},
-      {"frame": 480, "key": "ArrowRight", "pressed": true},
-      {"frame": 640, "key": "Space", "pressed": true},
-      {"frame": 641, "key": "Space", "pressed": false}
-    ]
-  },
   "max_frames": 1300,
   "inputs": [
     {"frame": 0, "key": "ArrowRight", "pressed": true},

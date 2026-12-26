@@ -402,12 +402,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               382.5,
-              -154.68824768066406
+              -154.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -443,12 +443,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               191.25,
-              -77.34412384033203
+              -77.34475708007812
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -486,12 +486,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               191.25,
-              -77.34412384033203
+              -77.34475708007812
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -1152,13 +1152,13 @@
           "baseline": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -1193,13 +1193,13 @@
           "constant_scale": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -255.9375,
-              -151.59288024902344
+              -151.5934295654297
             ],
             "initial_scale": 0.5,
             "jumped": true,
@@ -1236,13 +1236,13 @@
           "resize_during_jump": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -255.9375,
-              -151.59288024902344
+              -151.5934295654297
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -1261,7 +1261,7 @@
             ],
             "resize_frame_delta_px": [
               271.875,
-              165.18624877929688
+              165.18679809570312
             ],
             "scale_after_frame_105": 0.5
           },
@@ -1279,13 +1279,13 @@
           "baseline": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               451.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -1320,13 +1320,13 @@
           "constant_scale": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               225.9375,
-              -151.59288024902344
+              -151.5934295654297
             ],
             "initial_scale": 0.5,
             "jumped": true,
@@ -1363,13 +1363,13 @@
           "resize_during_jump": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               225.9375,
-              -151.59288024902344
+              -151.5934295654297
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -1388,7 +1388,7 @@
             ],
             "resize_frame_delta_px": [
               -241.875,
-              165.18624877929688
+              165.18679809570312
             ],
             "scale_after_frame_105": 0.5
           },
@@ -1406,24 +1406,24 @@
           "baseline": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               442.5,
-              -394.6882629394531
+              -394.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -1447,24 +1447,24 @@
           "constant_scale": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               255.9375,
-              -151.59288024902344
+              -151.5934295654297
             ],
             "initial_scale": 0.5,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               221.25,
-              -197.34413146972656
+              -197.34475708007812
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -1490,24 +1490,24 @@
           "resize_during_jump": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               255.9375,
-              -151.59288024902344
+              -151.5934295654297
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               221.25,
-              -197.34413146972656
+              -197.34475708007812
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -1515,7 +1515,7 @@
             ],
             "resize_frame_delta_px": [
               -271.875,
-              165.18624877929688
+              165.18679809570312
             ],
             "scale_after_frame_105": 0.5
           },
@@ -2085,12 +2085,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               382.5,
-              -154.68824768066406
+              -154.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -2109,7 +2109,7 @@
           ],
           "constant_landing_delta_cells": [
             0.0,
-            -4.76837158203125e-07
+            0.0
           ],
           "constant_scale": {
             "apex_cell": [
@@ -2126,12 +2126,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.4218621253967285
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               286.875,
-              -116.01619720458984
+              -116.01713562011719
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -2169,12 +2169,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.4218621253967285
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               286.875,
-              -116.01619720458984
+              -116.01713562011719
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -2192,7 +2192,7 @@
           ],
           "resize_landing_delta_cells": [
             0.0,
-            -4.76837158203125e-07
+            0.0
           ]
         },
         {
@@ -2835,13 +2835,13 @@
           "baseline": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -2864,10 +2864,10 @@
             ],
             "scale_after_frame_105": 1.0
           },
-          "constant_apex_delta_cells": 2.86102294921875e-06,
+          "constant_apex_delta_cells": 3.814697265625e-06,
           "constant_apex_position_delta_cells": [
             0.0,
-            2.384185791015625e-06
+            3.814697265625e-06
           ],
           "constant_landing_delta_cells": [
             0.0,
@@ -2876,13 +2876,13 @@
           "constant_scale": {
             "apex_cell": [
               6.46875,
-              4.946906566619873
+              4.946889400482178
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250494480133057,
+            "apex_rise_cells": 1.5250499248504639,
             "apex_world_px": [
               -383.90625,
-              -227.3892059326172
+              -227.38998413085938
             ],
             "initial_scale": 0.75,
             "jumped": true,
@@ -2897,7 +2897,7 @@
             ],
             "resize_frame_delta_cells": [
               0.03125,
-              0.04919576644897461
+              0.049195289611816406
             ],
             "resize_frame_delta_px": [
               1.40625,
@@ -2911,21 +2911,21 @@
             18
           ],
           "protocol": "Flat floor; identical input frames at every scale: move at 60 (running) or 90 (standing), jump 90, release jump 91, stop 180, observe through 239; resize 1.0 to requested scale before frame 105. Landing requires six stable frames. Frame deltas include ordinary motion; excess delta subtracts the no-resize baseline. Cell coordinates use the actual stage-root inverse transform.",
-          "resize_apex_delta_cells": -3.814697265625e-06,
+          "resize_apex_delta_cells": -3.337860107421875e-06,
           "resize_apex_position_delta_cells": [
             0.0,
-            -3.814697265625e-06
+            -3.337860107421875e-06
           ],
           "resize_during_jump": {
             "apex_cell": [
               6.46875,
-              4.946900367736816
+              4.946882247924805
             ],
             "apex_frame": 119,
             "apex_rise_cells": 1.5250427722930908,
             "apex_world_px": [
               -383.90625,
-              -227.3894805908203
+              -227.3903045654297
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -2944,7 +2944,7 @@
             ],
             "resize_frame_delta_px": [
               136.875,
-              84.0689697265625
+              84.06924438476562
             ],
             "scale_after_frame_105": 0.75
           },
@@ -2962,13 +2962,13 @@
           "baseline": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               451.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -2991,10 +2991,10 @@
             ],
             "scale_after_frame_105": 1.0
           },
-          "constant_apex_delta_cells": 2.86102294921875e-06,
+          "constant_apex_delta_cells": 3.814697265625e-06,
           "constant_apex_position_delta_cells": [
             0.0,
-            2.384185791015625e-06
+            3.814697265625e-06
           ],
           "constant_landing_delta_cells": [
             0.0,
@@ -3003,13 +3003,13 @@
           "constant_scale": {
             "apex_cell": [
               22.53125,
-              4.946906566619873
+              4.946889400482178
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250494480133057,
+            "apex_rise_cells": 1.5250499248504639,
             "apex_world_px": [
               338.90625,
-              -227.3892059326172
+              -227.38998413085938
             ],
             "initial_scale": 0.75,
             "jumped": true,
@@ -3024,7 +3024,7 @@
             ],
             "resize_frame_delta_cells": [
               -0.03125,
-              0.04919576644897461
+              0.049195289611816406
             ],
             "resize_frame_delta_px": [
               -1.40625,
@@ -3038,21 +3038,21 @@
             18
           ],
           "protocol": "Flat floor; identical input frames at every scale: move at 60 (running) or 90 (standing), jump 90, release jump 91, stop 180, observe through 239; resize 1.0 to requested scale before frame 105. Landing requires six stable frames. Frame deltas include ordinary motion; excess delta subtracts the no-resize baseline. Cell coordinates use the actual stage-root inverse transform.",
-          "resize_apex_delta_cells": -3.814697265625e-06,
+          "resize_apex_delta_cells": -3.337860107421875e-06,
           "resize_apex_position_delta_cells": [
             0.0,
-            -3.814697265625e-06
+            -3.337860107421875e-06
           ],
           "resize_during_jump": {
             "apex_cell": [
               22.53125,
-              4.946900367736816
+              4.946882247924805
             ],
             "apex_frame": 119,
             "apex_rise_cells": 1.5250427722930908,
             "apex_world_px": [
               338.90625,
-              -227.3894805908203
+              -227.3903045654297
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -3071,7 +3071,7 @@
             ],
             "resize_frame_delta_px": [
               -121.875,
-              84.0689697265625
+              84.06924438476562
             ],
             "scale_after_frame_105": 0.75
           },
@@ -3089,24 +3089,24 @@
           "baseline": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               442.5,
-              -394.6882629394531
+              -394.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -3118,40 +3118,40 @@
             ],
             "scale_after_frame_105": 1.0
           },
-          "constant_apex_delta_cells": 2.86102294921875e-06,
+          "constant_apex_delta_cells": 3.814697265625e-06,
           "constant_apex_position_delta_cells": [
             0.0,
-            2.384185791015625e-06
+            3.814697265625e-06
           ],
           "constant_landing_delta_cells": [
             0.0,
-            -1.1920928955078125e-06
+            -4.76837158203125e-07
           ],
           "constant_scale": {
             "apex_cell": [
               23.53125,
-              4.946906566619873
+              4.946889400482178
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250494480133057,
+            "apex_rise_cells": 1.5250499248504639,
             "apex_world_px": [
               383.90625,
-              -227.3892059326172
+              -227.38998413085938
             ],
             "initial_scale": 0.75,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.421861171722412
+              3.4218409061431885
             ],
             "landing_frame": 154,
             "landing_world_px": [
               331.875,
-              -296.0162353515625
+              -296.01715087890625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
-              0.04919576644897461
+              0.049195289611816406
             ],
             "resize_frame_delta_px": [
               -1.40625,
@@ -3165,32 +3165,32 @@
             18
           ],
           "protocol": "Flat floor; identical input frames at every scale: move at 60 (running) or 90 (standing), jump 90, release jump 91, stop 180, observe through 239; resize 1.0 to requested scale before frame 105. Landing requires six stable frames. Frame deltas include ordinary motion; excess delta subtracts the no-resize baseline. Cell coordinates use the actual stage-root inverse transform.",
-          "resize_apex_delta_cells": -3.814697265625e-06,
+          "resize_apex_delta_cells": -3.337860107421875e-06,
           "resize_apex_position_delta_cells": [
             0.0,
-            -3.814697265625e-06
+            -3.337860107421875e-06
           ],
           "resize_during_jump": {
             "apex_cell": [
               23.53125,
-              4.946900367736816
+              4.946882247924805
             ],
             "apex_frame": 119,
             "apex_rise_cells": 1.5250427722930908,
             "apex_world_px": [
               383.90625,
-              -227.3894805908203
+              -227.3903045654297
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.421861171722412
+              3.4218409061431885
             ],
             "landing_frame": 154,
             "landing_world_px": [
               331.875,
-              -296.0162353515625
+              -296.01715087890625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -3198,7 +3198,7 @@
             ],
             "resize_frame_delta_px": [
               -136.875,
-              84.0689697265625
+              84.06924438476562
             ],
             "scale_after_frame_105": 0.75
           },
@@ -3208,7 +3208,7 @@
           ],
           "resize_landing_delta_cells": [
             0.0,
-            -1.1920928955078125e-06
+            -4.76837158203125e-07
           ]
         }
       ],
@@ -3768,12 +3768,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               382.5,
-              -154.68824768066406
+              -154.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -3809,12 +3809,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               382.5,
-              -154.68824768066406
+              -154.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -3852,12 +3852,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               382.5,
-              -154.68824768066406
+              -154.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -4518,13 +4518,13 @@
           "baseline": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -4559,13 +4559,13 @@
           "constant_scale": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -4602,13 +4602,13 @@
           "resize_during_jump": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -4645,13 +4645,13 @@
           "baseline": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               451.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -4686,13 +4686,13 @@
           "constant_scale": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               451.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -4729,13 +4729,13 @@
           "resize_during_jump": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               451.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -4772,24 +4772,24 @@
           "baseline": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               442.5,
-              -394.6882629394531
+              -394.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -4813,24 +4813,24 @@
           "constant_scale": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               442.5,
-              -394.6882629394531
+              -394.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -4856,24 +4856,24 @@
           "resize_during_jump": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               442.5,
-              -394.6882629394531
+              -394.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -5217,7 +5217,7 @@
           "constant_apex_delta_cells": 3.814697265625e-06,
           "constant_apex_position_delta_cells": [
             0.0,
-            2.86102294921875e-06
+            3.814697265625e-06
           ],
           "constant_landing_delta_cells": [
             0.0,
@@ -5226,13 +5226,13 @@
           "constant_scale": {
             "apex_cell": [
               7.46875,
-              8.946887969970703
+              8.94688892364502
             ],
             "apex_frame": 119,
             "apex_rise_cells": 1.5250496864318848,
             "apex_world_px": [
               -564.84375,
-              -78.9833984375
+              -78.98333740234375
             ],
             "initial_scale": 1.25,
             "jumped": true,
@@ -5451,12 +5451,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               382.5,
-              -154.68824768066406
+              -154.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -5475,7 +5475,7 @@
           ],
           "constant_landing_delta_cells": [
             0.0,
-            -4.76837158203125e-07
+            0.0
           ],
           "constant_scale": {
             "apex_cell": [
@@ -5492,12 +5492,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.4218621253967285
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               478.125,
-              -193.36032104492188
+              -193.3618927001953
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -5535,12 +5535,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.4218621253967285
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               478.125,
-              -193.36032104492188
+              -193.3618927001953
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -5558,7 +5558,7 @@
           ],
           "resize_landing_delta_cells": [
             0.0,
-            -4.76837158203125e-07
+            0.0
           ]
         },
         {
@@ -6201,13 +6201,13 @@
           "baseline": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -6230,7 +6230,7 @@
             ],
             "scale_after_frame_105": 1.0
           },
-          "constant_apex_delta_cells": 2.86102294921875e-06,
+          "constant_apex_delta_cells": 2.384185791015625e-06,
           "constant_apex_position_delta_cells": [
             0.0,
             1.9073486328125e-06
@@ -6242,13 +6242,13 @@
           "constant_scale": {
             "apex_cell": [
               6.46875,
-              4.946906089782715
+              4.946887493133545
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250494480133057,
+            "apex_rise_cells": 1.5250484943389893,
             "apex_world_px": [
               -639.84375,
-              -378.9820556640625
+              -378.9834289550781
             ],
             "initial_scale": 1.25,
             "jumped": true,
@@ -6277,21 +6277,21 @@
             18
           ],
           "protocol": "Flat floor; identical input frames at every scale: move at 60 (running) or 90 (standing), jump 90, release jump 91, stop 180, observe through 239; resize 1.0 to requested scale before frame 105. Landing requires six stable frames. Frame deltas include ordinary motion; excess delta subtracts the no-resize baseline. Cell coordinates use the actual stage-root inverse transform.",
-          "resize_apex_delta_cells": 0.0,
+          "resize_apex_delta_cells": 1.430511474609375e-06,
           "resize_apex_position_delta_cells": [
             0.0,
-            0.0
+            1.430511474609375e-06
           ],
           "resize_during_jump": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946887016296387
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250475406646729,
             "apex_world_px": [
               -639.84375,
-              -378.9822082519531
+              -378.98345947265625
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -6310,7 +6310,7 @@
             ],
             "resize_frame_delta_px": [
               -133.125,
-              -78.16558837890625
+              -78.16586303710938
             ],
             "scale_after_frame_105": 1.25
           },
@@ -6328,13 +6328,13 @@
           "baseline": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               451.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -6369,13 +6369,13 @@
           "constant_scale": {
             "apex_cell": [
               22.53125,
-              4.946906089782715
+              4.946887493133545
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250489711761475,
+            "apex_rise_cells": 1.5250484943389893,
             "apex_world_px": [
               564.84375,
-              -378.9820556640625
+              -378.9834289550781
             ],
             "initial_scale": 1.25,
             "jumped": true,
@@ -6404,21 +6404,21 @@
             18
           ],
           "protocol": "Flat floor; identical input frames at every scale: move at 60 (running) or 90 (standing), jump 90, release jump 91, stop 180, observe through 239; resize 1.0 to requested scale before frame 105. Landing requires six stable frames. Frame deltas include ordinary motion; excess delta subtracts the no-resize baseline. Cell coordinates use the actual stage-root inverse transform.",
-          "resize_apex_delta_cells": 0.0,
+          "resize_apex_delta_cells": 1.430511474609375e-06,
           "resize_apex_position_delta_cells": [
             0.0,
-            0.0
+            1.430511474609375e-06
           ],
           "resize_during_jump": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946887016296387
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250475406646729,
             "apex_world_px": [
               564.84375,
-              -378.9822082519531
+              -378.98345947265625
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -6437,7 +6437,7 @@
             ],
             "resize_frame_delta_px": [
               118.125,
-              -78.16558837890625
+              -78.16586303710938
             ],
             "scale_after_frame_105": 1.25
           },
@@ -6455,24 +6455,24 @@
           "baseline": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               442.5,
-              -394.6882629394531
+              -394.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -6491,29 +6491,29 @@
           ],
           "constant_landing_delta_cells": [
             0.0,
-            -4.76837158203125e-07
+            0.0
           ],
           "constant_scale": {
             "apex_cell": [
               23.53125,
-              4.946906089782715
+              4.946887493133545
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250489711761475,
+            "apex_rise_cells": 1.5250484943389893,
             "apex_world_px": [
               639.84375,
-              -378.9820556640625
+              -378.9834289550781
             ],
             "initial_scale": 1.25,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218618869781494
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               553.125,
-              -493.3603515625
+              -493.36187744140625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -6531,32 +6531,32 @@
             18
           ],
           "protocol": "Flat floor; identical input frames at every scale: move at 60 (running) or 90 (standing), jump 90, release jump 91, stop 180, observe through 239; resize 1.0 to requested scale before frame 105. Landing requires six stable frames. Frame deltas include ordinary motion; excess delta subtracts the no-resize baseline. Cell coordinates use the actual stage-root inverse transform.",
-          "resize_apex_delta_cells": 0.0,
+          "resize_apex_delta_cells": 1.430511474609375e-06,
           "resize_apex_position_delta_cells": [
             0.0,
-            0.0
+            1.430511474609375e-06
           ],
           "resize_during_jump": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946887016296387
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250475406646729,
             "apex_world_px": [
               639.84375,
-              -378.9822082519531
+              -378.98345947265625
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218618869781494
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               553.125,
-              -493.3603515625
+              -493.36187744140625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -6564,7 +6564,7 @@
             ],
             "resize_frame_delta_px": [
               133.125,
-              -78.16558837890625
+              -78.16586303710938
             ],
             "scale_after_frame_105": 1.25
           },
@@ -6574,7 +6574,7 @@
           ],
           "resize_landing_delta_cells": [
             0.0,
-            -4.76837158203125e-07
+            0.0
           ]
         }
       ],
@@ -6897,10 +6897,10 @@
             ],
             "scale_after_frame_105": 1.0
           },
-          "constant_apex_delta_cells": 8.58306884765625e-06,
+          "constant_apex_delta_cells": 9.059906005859375e-06,
           "constant_apex_position_delta_cells": [
             0.0,
-            7.62939453125e-06
+            8.58306884765625e-06
           ],
           "constant_landing_delta_cells": [
             0.0,
@@ -6909,13 +6909,13 @@
           "constant_scale": {
             "apex_cell": [
               7.46875,
-              8.946892738342285
+              8.946893692016602
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250544548034668,
+            "apex_rise_cells": 1.525054931640625,
             "apex_world_px": [
               -677.8125,
-              -94.77973175048828
+              -94.7796401977539
             ],
             "initial_scale": 1.5,
             "jumped": true,
@@ -7134,12 +7134,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               382.5,
-              -154.68824768066406
+              -154.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -7175,12 +7175,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.4218621253967285
+              7.421841144561768
             ],
             "landing_frame": 154,
             "landing_world_px": [
               573.75,
-              -232.0323944091797
+              -232.0343017578125
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -7218,12 +7218,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.4218621253967285
+              7.421841144561768
             ],
             "landing_frame": 154,
             "landing_world_px": [
               573.75,
-              -232.0323944091797
+              -232.0343017578125
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -7884,13 +7884,13 @@
           "baseline": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -7913,10 +7913,10 @@
             ],
             "scale_after_frame_105": 1.0
           },
-          "constant_apex_delta_cells": 3.337860107421875e-06,
+          "constant_apex_delta_cells": 3.814697265625e-06,
           "constant_apex_position_delta_cells": [
             0.0,
-            2.384185791015625e-06
+            3.814697265625e-06
           ],
           "constant_landing_delta_cells": [
             0.0,
@@ -7925,13 +7925,13 @@
           "constant_scale": {
             "apex_cell": [
               6.46875,
-              4.946906566619873
+              4.946889400482178
             ],
             "apex_frame": 119,
             "apex_rise_cells": 1.5250499248504639,
             "apex_world_px": [
               -767.8125,
-              -454.7784118652344
+              -454.77996826171875
             ],
             "initial_scale": 1.5,
             "jumped": true,
@@ -7946,7 +7946,7 @@
             ],
             "resize_frame_delta_cells": [
               0.03125,
-              0.04919576644897461
+              0.049195289611816406
             ],
             "resize_frame_delta_px": [
               2.8125,
@@ -7960,21 +7960,21 @@
             18
           ],
           "protocol": "Flat floor; identical input frames at every scale: move at 60 (running) or 90 (standing), jump 90, release jump 91, stop 180, observe through 239; resize 1.0 to requested scale before frame 105. Landing requires six stable frames. Frame deltas include ordinary motion; excess delta subtracts the no-resize baseline. Cell coordinates use the actual stage-root inverse transform.",
-          "resize_apex_delta_cells": -3.814697265625e-06,
+          "resize_apex_delta_cells": -3.337860107421875e-06,
           "resize_apex_position_delta_cells": [
             0.0,
-            -3.814697265625e-06
+            -3.337860107421875e-06
           ],
           "resize_during_jump": {
             "apex_cell": [
               6.46875,
-              4.946900367736816
+              4.946882247924805
             ],
             "apex_frame": 119,
             "apex_rise_cells": 1.5250427722930908,
             "apex_world_px": [
               -767.8125,
-              -454.7789611816406
+              -454.7806091308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -7993,7 +7993,7 @@
             ],
             "resize_frame_delta_px": [
               -268.125,
-              -159.28286743164062
+              -159.28341674804688
             ],
             "scale_after_frame_105": 1.5
           },
@@ -8011,13 +8011,13 @@
           "baseline": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               451.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -8040,10 +8040,10 @@
             ],
             "scale_after_frame_105": 1.0
           },
-          "constant_apex_delta_cells": 2.86102294921875e-06,
+          "constant_apex_delta_cells": 3.814697265625e-06,
           "constant_apex_position_delta_cells": [
             0.0,
-            2.384185791015625e-06
+            3.814697265625e-06
           ],
           "constant_landing_delta_cells": [
             0.0,
@@ -8052,13 +8052,13 @@
           "constant_scale": {
             "apex_cell": [
               22.53125,
-              4.946906566619873
+              4.946889400482178
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250494480133057,
+            "apex_rise_cells": 1.5250499248504639,
             "apex_world_px": [
               677.8125,
-              -454.7784118652344
+              -454.77996826171875
             ],
             "initial_scale": 1.5,
             "jumped": true,
@@ -8073,7 +8073,7 @@
             ],
             "resize_frame_delta_cells": [
               -0.03125,
-              0.04919576644897461
+              0.049195289611816406
             ],
             "resize_frame_delta_px": [
               -2.8125,
@@ -8087,21 +8087,21 @@
             18
           ],
           "protocol": "Flat floor; identical input frames at every scale: move at 60 (running) or 90 (standing), jump 90, release jump 91, stop 180, observe through 239; resize 1.0 to requested scale before frame 105. Landing requires six stable frames. Frame deltas include ordinary motion; excess delta subtracts the no-resize baseline. Cell coordinates use the actual stage-root inverse transform.",
-          "resize_apex_delta_cells": -3.814697265625e-06,
+          "resize_apex_delta_cells": -3.337860107421875e-06,
           "resize_apex_position_delta_cells": [
             0.0,
-            -3.814697265625e-06
+            -3.337860107421875e-06
           ],
           "resize_during_jump": {
             "apex_cell": [
               22.53125,
-              4.946900367736816
+              4.946882247924805
             ],
             "apex_frame": 119,
             "apex_rise_cells": 1.5250427722930908,
             "apex_world_px": [
               677.8125,
-              -454.7789611816406
+              -454.7806091308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -8120,7 +8120,7 @@
             ],
             "resize_frame_delta_px": [
               238.125,
-              -159.28286743164062
+              -159.28341674804688
             ],
             "scale_after_frame_105": 1.5
           },
@@ -8138,24 +8138,24 @@
           "baseline": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               442.5,
-              -394.6882629394531
+              -394.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -8167,40 +8167,40 @@
             ],
             "scale_after_frame_105": 1.0
           },
-          "constant_apex_delta_cells": 2.86102294921875e-06,
+          "constant_apex_delta_cells": 3.814697265625e-06,
           "constant_apex_position_delta_cells": [
             0.0,
-            2.384185791015625e-06
+            3.814697265625e-06
           ],
           "constant_landing_delta_cells": [
             0.0,
-            -1.1920928955078125e-06
+            -4.76837158203125e-07
           ],
           "constant_scale": {
             "apex_cell": [
               23.53125,
-              4.946906566619873
+              4.946889400482178
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250494480133057,
+            "apex_rise_cells": 1.5250499248504639,
             "apex_world_px": [
               767.8125,
-              -454.7784118652344
+              -454.77996826171875
             ],
             "initial_scale": 1.5,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.421861171722412
+              3.4218409061431885
             ],
             "landing_frame": 154,
             "landing_world_px": [
               663.75,
-              -592.032470703125
+              -592.0343017578125
             ],
             "resize_frame_delta_cells": [
               -0.03125,
-              0.04919576644897461
+              0.049195289611816406
             ],
             "resize_frame_delta_px": [
               -2.8125,
@@ -8214,32 +8214,32 @@
             18
           ],
           "protocol": "Flat floor; identical input frames at every scale: move at 60 (running) or 90 (standing), jump 90, release jump 91, stop 180, observe through 239; resize 1.0 to requested scale before frame 105. Landing requires six stable frames. Frame deltas include ordinary motion; excess delta subtracts the no-resize baseline. Cell coordinates use the actual stage-root inverse transform.",
-          "resize_apex_delta_cells": -3.814697265625e-06,
+          "resize_apex_delta_cells": -3.337860107421875e-06,
           "resize_apex_position_delta_cells": [
             0.0,
-            -3.814697265625e-06
+            -3.337860107421875e-06
           ],
           "resize_during_jump": {
             "apex_cell": [
               23.53125,
-              4.946900367736816
+              4.946882247924805
             ],
             "apex_frame": 119,
             "apex_rise_cells": 1.5250427722930908,
             "apex_world_px": [
               767.8125,
-              -454.7789611816406
+              -454.7806091308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.421861171722412
+              3.4218409061431885
             ],
             "landing_frame": 154,
             "landing_world_px": [
               663.75,
-              -592.032470703125
+              -592.0343017578125
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -8247,7 +8247,7 @@
             ],
             "resize_frame_delta_px": [
               268.125,
-              -159.28286743164062
+              -159.28341674804688
             ],
             "scale_after_frame_105": 1.5
           },
@@ -8257,7 +8257,7 @@
           ],
           "resize_landing_delta_cells": [
             0.0,
-            -1.1920928955078125e-06
+            -4.76837158203125e-07
           ]
         }
       ],
@@ -8583,7 +8583,7 @@
           "constant_apex_delta_cells": 0.0,
           "constant_apex_position_delta_cells": [
             0.0,
-            -9.5367431640625e-07
+            0.0
           ],
           "constant_landing_delta_cells": [
             0.0,
@@ -8592,13 +8592,13 @@
           "constant_scale": {
             "apex_cell": [
               7.46875,
-              8.946884155273438
+              8.946885108947754
             ],
             "apex_frame": 119,
             "apex_rise_cells": 1.5250458717346191,
             "apex_world_px": [
               -903.75,
-              -126.37385559082031
+              -126.37379455566406
             ],
             "initial_scale": 2.0,
             "jumped": true,
@@ -8613,7 +8613,7 @@
             ],
             "resize_frame_delta_cells": [
               0.03125,
-              0.0491943359375
+              0.049195289611816406
             ],
             "resize_frame_delta_px": [
               3.75,
@@ -8817,12 +8817,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               382.5,
-              -154.68824768066406
+              -154.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -8858,12 +8858,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               765.0,
-              -309.3764953613281
+              -309.3790283203125
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -8901,12 +8901,12 @@
             "jumped": true,
             "landing_cell": [
               21.375,
-              7.421862602233887
+              7.421841621398926
             ],
             "landing_frame": 154,
             "landing_world_px": [
               765.0,
-              -309.3764953613281
+              -309.3790283203125
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -9567,13 +9567,13 @@
           "baseline": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -9596,10 +9596,10 @@
             ],
             "scale_after_frame_105": 1.0
           },
-          "constant_apex_delta_cells": -4.76837158203125e-07,
+          "constant_apex_delta_cells": 0.0,
           "constant_apex_position_delta_cells": [
             0.0,
-            -1.430511474609375e-06
+            0.0
           ],
           "constant_landing_delta_cells": [
             0.0,
@@ -9608,13 +9608,13 @@
           "constant_scale": {
             "apex_cell": [
               6.46875,
-              4.946902751922607
+              4.946885585784912
             ],
             "apex_frame": 119,
             "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -1023.75,
-              -606.3716430664062
+              -606.3737182617188
             ],
             "initial_scale": 2.0,
             "jumped": true,
@@ -9651,13 +9651,13 @@
           "resize_during_jump": {
             "apex_cell": [
               6.46875,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               -1023.75,
-              -606.3715209960938
+              -606.3737182617188
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -9676,7 +9676,7 @@
             ],
             "resize_frame_delta_px": [
               -538.125,
-              -321.5174255371094
+              -321.5185241699219
             ],
             "scale_after_frame_105": 2.0
           },
@@ -9694,13 +9694,13 @@
           "baseline": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               451.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -9735,13 +9735,13 @@
           "constant_scale": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               903.75,
-              -606.3715209960938
+              -606.3737182617188
             ],
             "initial_scale": 2.0,
             "jumped": true,
@@ -9778,13 +9778,13 @@
           "resize_during_jump": {
             "apex_cell": [
               22.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               903.75,
-              -606.3715209960938
+              -606.3737182617188
             ],
             "initial_scale": 1.0,
             "jumped": true,
@@ -9803,7 +9803,7 @@
             ],
             "resize_frame_delta_px": [
               478.125,
-              -321.5174255371094
+              -321.5185241699219
             ],
             "scale_after_frame_105": 2.0
           },
@@ -9821,24 +9821,24 @@
           "baseline": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               511.875,
-              -303.1857604980469
+              -303.1868591308594
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               442.5,
-              -394.6882629394531
+              -394.68951416015625
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -9862,24 +9862,24 @@
           "constant_scale": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               1023.75,
-              -606.3715209960938
+              -606.3737182617188
             ],
             "initial_scale": 2.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               885.0,
-              -789.3765258789062
+              -789.3790283203125
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -9905,24 +9905,24 @@
           "resize_during_jump": {
             "apex_cell": [
               23.53125,
-              4.946904182434082
+              4.946885585784912
             ],
             "apex_frame": 119,
-            "apex_rise_cells": 1.5250465869903564,
+            "apex_rise_cells": 1.5250461101531982,
             "apex_world_px": [
               1023.75,
-              -606.3715209960938
+              -606.3737182617188
             ],
             "initial_scale": 1.0,
             "jumped": true,
             "landing_cell": [
               22.375,
-              3.4218623638153076
+              3.4218413829803467
             ],
             "landing_frame": 154,
             "landing_world_px": [
               885.0,
-              -789.3765258789062
+              -789.3790283203125
             ],
             "resize_frame_delta_cells": [
               -0.03125,
@@ -9930,7 +9930,7 @@
             ],
             "resize_frame_delta_px": [
               538.125,
-              -321.5174255371094
+              -321.5185241699219
             ],
             "scale_after_frame_105": 2.0
           },

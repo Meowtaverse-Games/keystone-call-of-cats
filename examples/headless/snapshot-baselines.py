@@ -18,7 +18,7 @@ for key in ('DISPLAY', 'WAYLAND_DISPLAY'):
     env.pop(key, None)
 entries = json.loads(Path('examples/headless/motion-baselines.json').read_text())['scenarios']
 entries += [dict(scenario=f'examples/headless/stage-{stage}.json', trajectory_hash=value)
-            for stage, value in [(1, 'fnv1a64-v1:8f5d6c37b6efc4fe'), (2, 'fnv1a64-v1:eb1f870862eed1bc')]]
+            for stage, value in [(1, 'fnv1a64-v1:2d4d91fba87ac6bb'), (2, 'fnv1a64-v1:256fb9aacea14977')]]
 for entry in entries:
     label = Path(entry['scenario']).stem
     path = output / f'{label}.json'
