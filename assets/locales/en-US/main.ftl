@@ -140,6 +140,7 @@ stage-ui-command-help-close = Close
 
 stage-ui-error-invalid-move-direction = move() needs left/top/right/down but got "{$direction}".
 stage-ui-error-invalid-sleep-duration = sleep() duration must be zero or greater.
+stage-ui-error-invalid-turn = turn can only use left or right, not "{ $direction }".
 stage-ui-error-engine = Script runtime error: {$message}
 stage-ui-error-unsupported-language = Script language "{$language}" is not supported.
 stage-ui-error-non-ascii = Line { $line }: "{ $character }" can only be used inside "" (text). Write code with half-width letters and symbols.

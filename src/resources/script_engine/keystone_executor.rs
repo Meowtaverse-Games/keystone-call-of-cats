@@ -298,6 +298,9 @@ fn map_error(err: Error) -> ScriptExecutionError {
             "{} expected {} args, but got {}",
             called, expected, got
         )),
+        Error::InvalidTurn { direction } => ScriptExecutionError::InvalidTurn {
+            direction: keyword(direction).to_string(),
+        },
         Error::CommandNotAllowed { command } => ScriptExecutionError::InvalidCommand(format!(
             "Command '{command}' is not allowed for this stone."
         )),
@@ -346,6 +349,17 @@ fn op_to_str(op: Op) -> String {
 fn uop_to_str(op: UnaryOp) -> String {
     match op {
         UnaryOp::Not => "not".to_string(),
+    }
+}
+
+fn keyword(dir: Direction) -> &'static str {
+    match dir {
+        Direction::Left => "left",
+        Direction::Right => "right",
+        Direction::Forward => "forward",
+        Direction::Back => "back",
+        Direction::Up => "up",
+        Direction::Down => "down",
     }
 }
 
@@ -430,6 +444,28 @@ mod tests {
                 executor.compile_step(source, Some(&move_only)),
                 Err(ScriptExecutionError::InvalidCommand(message)) if message.contains(command)
             ));
+        }
+    }
+
+    #[test]
+    fn turn_without_left_or_right_is_an_error_instead_of_a_crash() {
+        let executor = KeystoneScriptExecutor::default();
+
+        assert!(executor.compile_step("turn left\nturn right", None).is_ok());
+        for (source, direction) in [
+            ("turn up", "up"),
+            ("turn down", "down"),
+            ("turn forward", "forward"),
+            ("turn back", "back"),
+            ("d = up\nturn d", "up"),
+        ] {
+            match executor.compile_step(source, None) {
+                Err(ScriptExecutionError::InvalidTurn { direction: got }) => {
+                    assert_eq!(got, direction, "{source:?}")
+                }
+                Err(other) => panic!("{source:?} gave {other:?}"),
+                Ok(_) => panic!("{source:?} was accepted"),
+            }
         }
     }
 

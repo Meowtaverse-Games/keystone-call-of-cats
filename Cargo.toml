@@ -28,8 +28,8 @@ fluent_content = "0.0.5"
 # Same version as bevy_fluent uses; passes values to translations (see util/localization.rs).
 fluent = "0.16.1"
 unic-langid = { version = "0.9.6", features = ["macros"] }
-keystone-lang = { git = "https://github.com/Meowtaverse-Games/keystone-lang.git", rev="530810bd19f09a72ffb9ab4db68f6ef60032a851" }
-keystone-blocks = { git = "https://github.com/Meowtaverse-Games/keystone-blocks.git", rev="1ec1c12f597040fc0b21d5a91ea046460a295471" }
+keystone-lang = { git = "https://github.com/Meowtaverse-Games/keystone-lang.git", rev="bff2219b76c576775bdcf9b28e8ebf1519d1ce2a" }
+keystone-blocks = { git = "https://github.com/Meowtaverse-Games/keystone-blocks.git", rev="d8d29b0c7002299a660014c3b58cedf7e0df83c2" }
 bevy_embedded_assets = "0.16.0"
 
 [features]
