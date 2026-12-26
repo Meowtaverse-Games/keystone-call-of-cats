@@ -77,6 +77,9 @@ pub enum ScriptExecutionError {
         direction: String,
     },
     InvalidSleepDuration,
+    InvalidTurn {
+        direction: String,
+    },
     Engine(String),
     UnsupportedLanguage(String),
     /// A variable used where it can't be (Keystone).
@@ -100,6 +103,9 @@ impl fmt::Display for ScriptExecutionError {
             }
             ScriptExecutionError::InvalidSleepDuration => {
                 write!(f, "sleep duration must be zero or greater.")
+            }
+            ScriptExecutionError::InvalidTurn { direction } => {
+                write!(f, "turn needs left or right but got {direction}")
             }
             ScriptExecutionError::Engine(msg) => write!(f, "Script runtime error: {msg}"),
             ScriptExecutionError::UnsupportedLanguage(lang) => {

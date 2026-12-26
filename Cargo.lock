@@ -4118,7 +4118,7 @@ dependencies = [
 [[package]]
 name = "keystone-blocks"
 version = "0.1.0"
-source = "git+https://github.com/Meowtaverse-Games/keystone-blocks.git?rev=1ec1c12f597040fc0b21d5a91ea046460a295471#1ec1c12f597040fc0b21d5a91ea046460a295471"
+source = "git+https://github.com/Meowtaverse-Games/keystone-blocks.git?rev=d8d29b0c7002299a660014c3b58cedf7e0df83c2#d8d29b0c7002299a660014c3b58cedf7e0df83c2"
 dependencies = [
  "bevy",
  "bevy_egui",
@@ -4161,7 +4161,7 @@ dependencies = [
 [[package]]
 name = "keystone-lang"
 version = "0.1.0"
-source = "git+https://github.com/Meowtaverse-Games/keystone-lang.git?rev=530810bd19f09a72ffb9ab4db68f6ef60032a851#530810bd19f09a72ffb9ab4db68f6ef60032a851"
+source = "git+https://github.com/Meowtaverse-Games/keystone-lang.git?rev=bff2219b76c576775bdcf9b28e8ebf1519d1ce2a#bff2219b76c576775bdcf9b28e8ebf1519d1ce2a"
 dependencies = [
  "chumsky",
  "rand",

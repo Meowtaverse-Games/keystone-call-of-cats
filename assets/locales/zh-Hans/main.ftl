@@ -145,6 +145,7 @@ stage-ui-command-help-close = 关闭
 
 stage-ui-error-invalid-move-direction = move命令必须指定 left/top/right/down 其中之一: {$direction}
 stage-ui-error-invalid-sleep-duration = sleep命令的秒数必须大于等于0。
+stage-ui-error-invalid-turn = turn 只能使用 left 或 right，不能使用「{ $direction }」。
 stage-ui-error-engine = 脚本运行错误: {$message}
 stage-ui-error-unsupported-language = 不支持的脚本语言: {$language}
 stage-ui-error-non-ascii = 第 { $line } 行：“{ $character }”只能在 "" 中使用。请用半角字母和符号编写代码。

@@ -80,6 +80,11 @@ pub fn script_error_message(localization: &Localization, error: &ScriptExecution
         ScriptExecutionError::InvalidSleepDuration => {
             tr(localization, "stage-ui-error-invalid-sleep-duration")
         }
+        ScriptExecutionError::InvalidTurn { direction } => tr_with_args(
+            localization,
+            "stage-ui-error-invalid-turn",
+            &[("direction", direction.as_str())],
+        ),
         ScriptExecutionError::Engine(message) => tr_with_args(
             localization,
             "stage-ui-error-engine",
