@@ -14,8 +14,6 @@ STAGES = [
     "sense-01", "sense-02", "dig-01", "dig-02", "dig-03", "dig-04",
 ]
 SEEDS = [1, 2, 3, 4, 5]
-# Documented in docs/published-stage-solutions.md. Still counts as a failure.
-UNRESOLVED = {("dig-01", 1, "max_frames")}
 
 
 def verify(binary, stage, env):
@@ -60,10 +58,7 @@ def main():
                     frames.append(str(row["goal_frame"]))
                     cleared += 1
                 else:
-                    reason = row["termination"]
-                    if (stage, row["seed"], reason) in UNRESOLVED:
-                        reason += "（未解決として記録済み）"
-                    frames.append(reason)
+                    frames.append(row["termination"])
                     success = False
             count = f"{cleared}/{len(SEEDS)}"
         except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError) as exc:

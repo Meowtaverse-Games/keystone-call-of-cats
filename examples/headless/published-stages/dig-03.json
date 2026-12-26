@@ -14,17 +14,6 @@
       "code": "move(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"right\");\nmove(\"up\");\nmove(\"up\");\nmove(\"up\");\nmove(\"up\");\nmove(\"up\");"
     }
   ],
-  "seed_inputs": {
-    "3": [
-      {"frame": 0, "key": "ArrowRight", "pressed": true},
-      {"frame": 185, "key": "ArrowRight", "pressed": false},
-      {"frame": 1500, "key": "ArrowRight", "pressed": true},
-      {"frame": 1785, "key": "Space", "pressed": true},
-      {"frame": 1786, "key": "Space", "pressed": false},
-      {"frame": 2050, "key": "Space", "pressed": true},
-      {"frame": 2051, "key": "Space", "pressed": false}
-    ]
-  },
   "max_frames": 2400,
   "inputs": [
     {"frame": 0, "key": "ArrowRight", "pressed": true},
