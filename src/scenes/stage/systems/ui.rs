@@ -463,37 +463,13 @@ pub fn ui(
 
     let screen_width = ctx.input(|input| input.content_rect().width());
 
-    let mut style = (*ctx.global_style()).clone();
     if !*not_first {
-        style.text_styles.iter().for_each(|s| {
+        ctx.global_style().text_styles.iter().for_each(|s| {
             info!("Text style: {:?} => {:?}", s.0, s.1);
         });
         *not_first = true;
     }
-    style.text_styles = [
-        (
-            TextStyle::Heading,
-            FontId::new(scaled_panel_font_size(16.0, 0.0), Proportional),
-        ),
-        (
-            TextStyle::Body,
-            FontId::new(scaled_panel_font_size(10.0, 0.0), Proportional),
-        ),
-        (
-            TextStyle::Monospace,
-            FontId::new(scaled_panel_font_size(10.0, 0.0), Monospace),
-        ),
-        (
-            TextStyle::Button,
-            FontId::new(scaled_panel_font_size(10.0, 0.0), Proportional),
-        ),
-        (
-            TextStyle::Small,
-            FontId::new(scaled_panel_font_size(8.0, 0.0), Proportional),
-        ),
-    ]
-    .into();
-    ctx.set_global_style(style);
+    set_stage_text_styles(ctx);
 
     let (min_width, max_width) = if screen_width.is_finite() && screen_width > 0.0 {
         (screen_width * 0.125, screen_width * 0.5)
@@ -1085,6 +1061,34 @@ pub fn ui(
     }
 }
 
+fn set_stage_text_styles(ctx: &egui::Context) {
+    let mut style = (*ctx.global_style()).clone();
+    style.text_styles = [
+        (
+            TextStyle::Heading,
+            FontId::new(scaled_panel_font_size(16.0, 0.0), Proportional),
+        ),
+        (
+            TextStyle::Body,
+            FontId::new(scaled_panel_font_size(10.0, 0.0), Proportional),
+        ),
+        (
+            TextStyle::Monospace,
+            FontId::new(scaled_panel_font_size(10.0, 0.0), Monospace),
+        ),
+        (
+            TextStyle::Button,
+            FontId::new(scaled_panel_font_size(10.0, 0.0), Proportional),
+        ),
+        (
+            TextStyle::Small,
+            FontId::new(scaled_panel_font_size(8.0, 0.0), Proportional),
+        ),
+    ]
+    .into();
+    ctx.set_global_style(style);
+}
+
 enum CompletionAction {
     SelectStage,
     Replay,
@@ -1093,7 +1097,26 @@ enum CompletionAction {
 fn completion_window(ctx: &egui::Context, localization: &Localization) -> Option<CompletionAction> {
     let mut open = true;
     let mut action = None;
-    egui::Window::new(tr(localization, "stage-ui-complete-window-title"))
+    let title = tr(localization, "stage-ui-complete-window-title");
+    let body = tr(localization, "stage-ui-complete-body");
+    let style = ctx.global_style();
+    let width = ctx.fonts_mut(|fonts| {
+        let close = fonts.row_height(&TextStyle::Heading.resolve(&style));
+        let mut measure = |text: &str, kind: TextStyle| {
+            fonts
+                .layout_no_wrap(text.to_owned(), kind.resolve(&style), egui::Color32::WHITE)
+                .size()
+                .x
+        };
+        // egui centers the title between two spacers, then reserves a square
+        // one heading row high for the close button (three gaps in total).
+        let title_width =
+            measure(&title, TextStyle::Heading) + close + 3.0 * style.spacing.item_spacing.x;
+        title_width.max(measure(&body, TextStyle::Body))
+    });
+    let outer_width = (width + egui::Frame::window(&style).total_margin().sum().x).ceil();
+    egui::Window::new(title)
+        .min_width(outer_width)
         .anchor(Align2::CENTER_CENTER, egui::Vec2::ZERO)
         .order(egui::Order::Foreground)
         .resizable(false)
@@ -1102,7 +1125,7 @@ fn completion_window(ctx: &egui::Context, localization: &Localization) -> Option
         .show(ctx, |ui| {
             ui.heading(tr(localization, "stage-ui-complete-heading"));
             ui.add_space(8.0);
-            ui.label(tr(localization, "stage-ui-complete-body"));
+            ui.label(body);
             ui.add_space(12.0);
             ui.horizontal(|ui| {
                 if ui
@@ -1591,6 +1614,96 @@ mod tests {
     use crate::{
         resources::script_engine::KeystoneScriptExecutor, util::script_types::ScriptStepper,
     };
+
+    #[test]
+    fn completion_window_fits_from_first_visible_frame_in_every_locale() {
+        use super::{AssetStore, FontKey, completion_window, egui, set_stage_text_styles, tr};
+        use crate::{
+            scenes::assets::DEFAULT_GROUP,
+            util::{
+                font::apply_font_for_locale, localization::stage_title_tests::load_localizations,
+            },
+        };
+        use bevy::prelude::{Assets, Font};
+        let mut store = AssetStore::default();
+        let mut fonts = Assets::default();
+        for &(key, path) in DEFAULT_GROUP.fonts {
+            if key == FontKey::Default as u32 || key == FontKey::Chinese as u32 {
+                let bytes =
+                    std::fs::read(format!("{}/assets/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+                store.insert_font(key, fonts.add(Font::from_bytes(bytes)));
+            }
+        }
+        for localization in load_localizations() {
+            let locale = localization.locales().next().unwrap().to_string();
+            let title = tr(&localization, "stage-ui-complete-window-title");
+            for (w, h, dpi) in [
+                (1097., 686., 1.75),
+                (960., 540., 1.),
+                (1280., 720., 1.),
+                (1920., 1080., 1.),
+            ] {
+                let ctx = egui::Context::default();
+                apply_font_for_locale(&ctx, &locale, &store, &fonts);
+                let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h));
+                let mut first_width = None;
+                let mut visible = 0;
+                for frame in 0..8 {
+                    let mut input = egui::RawInput {
+                        screen_rect: Some(screen),
+                        time: Some(frame as f64 / 30.0),
+                        ..Default::default()
+                    };
+                    input
+                        .viewports
+                        .get_mut(&egui::ViewportId::ROOT)
+                        .unwrap()
+                        .native_pixels_per_point = Some(dpi);
+                    let output = ctx.run_ui(input, |_| {
+                        set_stage_text_styles(&ctx);
+                        completion_window(&ctx, &localization);
+                    });
+                    let texts: Vec<_> = output
+                        .shapes
+                        .iter()
+                        .filter_map(|shape| match &shape.shape {
+                            egui::Shape::Text(text) => Some(text),
+                            _ => None,
+                        })
+                        .collect();
+                    if !texts.is_empty() {
+                        visible += 1;
+                        let rect = ctx
+                            .memory(|m| m.area_rect(egui::Id::new(Some(title.as_str()))))
+                            .unwrap();
+                        let label = format!("{locale} {w}x{h} frame {frame} {rect:?}");
+                        assert!(texts.iter().any(|t| t.galley.text() == title), "{label}");
+                        assert!(screen.contains_rect(rect), "{label}");
+                        assert!(rect.center().distance(screen.center()) <= 1.0, "{label}");
+                        assert!(
+                            (rect.width() - *first_width.get_or_insert(rect.width())).abs() <= 1.0,
+                            "{label}"
+                        );
+                        assert_eq!(texts.len(), 5, "{label}");
+                        for text in texts {
+                            assert!(
+                                rect.expand(1.0).contains_rect(text.visual_bounding_rect()),
+                                "{label} {:?}",
+                                text.galley.text()
+                            );
+                            assert!(
+                                !text.galley.elided && text.galley.rows.len() == 1,
+                                "{label} {:?}",
+                                text.galley.text()
+                            );
+                        }
+                    }
+                    output.drop_without_applying_deltas();
+                }
+                assert!(visible >= 5, "{locale} {w}x{h}");
+            }
+        }
+    }
 
     #[test]
     fn keystone_command_help_examples_compile() {

@@ -163,14 +163,13 @@ where
 }
 
 #[cfg(test)]
-mod stage_title_tests {
+pub(crate) mod stage_title_tests {
     use super::*;
     use crate::resources::stage_catalog::StageCatalog;
     use bevy::prelude::*;
     use bevy_fluent::{BundleAsset, FluentPlugin};
 
-    #[test]
-    fn category_titles_resolve_in_all_locales_and_use_display_order() {
+    pub(crate) fn load_localizations() -> Vec<Localization> {
         let mut app = App::new();
         app.add_plugins((
             MinimalPlugins,
@@ -208,22 +207,36 @@ mod stage_title_tests {
             );
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
+        handles
+            .iter()
+            .map(|handle| {
+                let mut localization = Localization::new();
+                localization.insert(
+                    handle,
+                    app.world()
+                        .resource::<Assets<BundleAsset>>()
+                        .get(handle)
+                        .unwrap(),
+                );
+                localization
+            })
+            .collect()
+    }
+
+    #[test]
+    fn category_titles_resolve_in_all_locales_and_use_display_order() {
         let mut stage = StageCatalog::load_from_assets()
             .stage_by_id(&"dig-03".into())
             .unwrap()
             .clone();
         // IDs are permanent; display numbers may differ after filtering/reordering.
         stage.display_number = 42;
-        for (handle, expected) in handles.iter().zip(["ほる 42", "Dig 42", "挖掘 42"]) {
-            let mut localization = Localization::new();
-            localization.insert(
-                handle,
-                app.world()
-                    .resource::<Assets<BundleAsset>>()
-                    .get(handle)
-                    .unwrap(),
-            );
-            assert_eq!(localized_stage_name(&localization, &stage), expected);
+        for (localization, expected) in
+            load_localizations()
+                .iter()
+                .zip(["ほる 42", "Dig 42", "挖掘 42"])
+        {
+            assert_eq!(localized_stage_name(localization, &stage), expected);
         }
     }
 }
