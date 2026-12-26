@@ -1,34 +1,34 @@
 {
-  "gameplay_base": "14d8617ca764121eaa0e53055e4705deb90aad53",
+  "gameplay_base": "956e8ed3021d01f6e50bb152346e2a70b634b7c1",
   "seed": 17,
   "scenarios": [
     {
       "scenario": "examples/headless/stage-1.json",
-      "trajectory_hash": "fnv1a64-v1:8f5d6c37b6efc4fe",
+      "trajectory_hash": "fnv1a64-v1:2d4d91fba87ac6bb",
       "frames": 788,
       "goal_frame": 787
     },
     {
       "scenario": "examples/headless/stage-2.json",
-      "trajectory_hash": "fnv1a64-v1:eb1f870862eed1bc",
+      "trajectory_hash": "fnv1a64-v1:256fb9aacea14977",
       "frames": 1088,
       "goal_frame": 1087
     },
     {
       "scenario": "examples/headless/motion-fall.json",
-      "trajectory_hash": "fnv1a64-v1:d6e190c9dc0e1b3e",
+      "trajectory_hash": "fnv1a64-v1:441b3369c8987523",
       "frames": 360,
       "goal_frame": null
     },
     {
       "scenario": "examples/headless/motion-goal-descent.json",
-      "trajectory_hash": "fnv1a64-v1:63e20b54b92550b6",
+      "trajectory_hash": "fnv1a64-v1:f638fa3643ad1f40",
       "frames": 1108,
       "goal_frame": 787
     },
     {
       "scenario": "examples/headless/motion-running-jump.json",
-      "trajectory_hash": "fnv1a64-v1:6398b8fa2c5b19e4",
+      "trajectory_hash": "fnv1a64-v1:ce9b48da0e4ee205",
       "frames": 360,
       "goal_frame": null
     },
@@ -40,13 +40,13 @@
     },
     {
       "scenario": "examples/headless/motion-walk-stop.json",
-      "trajectory_hash": "fnv1a64-v1:c768faf848165d79",
+      "trajectory_hash": "fnv1a64-v1:1a2df5c12a1268df",
       "frames": 360,
       "goal_frame": null
     },
     {
       "scenario": "examples/headless/motion-wall-hit.json",
-      "trajectory_hash": "fnv1a64-v1:014f9a927d21f4d8",
+      "trajectory_hash": "fnv1a64-v1:2e2e5729a9938755",
       "frames": 360,
       "goal_frame": null
     }

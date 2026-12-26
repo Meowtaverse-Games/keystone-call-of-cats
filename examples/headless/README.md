@@ -205,9 +205,9 @@ mode conservatively rejects the `rand` identifier (including in comments) with a
 compile error. It does not silently produce nondeterministic verification results.
 Supporting it requires an upstream VM seed interface. Normal gameplay is unchanged.
 The unused random value produced by `tick_script_program` is not exposed by either
-product executor. Tile decoration is also seeded: product moss tiles add duplicate colliders, so
-leaving decoration random would change collision results. Visual asset handles are
-excluded from hashes.
+product executor. Tile decoration is seeded so the same seed reproduces the same
+sprites. Moss inherits visibility from the rock beneath it and has no collider.
+Visual asset handles are excluded from hashes.
 
 `--jobs N` (1–256, default 1) runs independent Bevy worlds on worker threads.
 Reports sort by seed irrespective of worker completion order. Each world's schedules use single-thread execution; the headless process requests
@@ -323,10 +323,10 @@ require Bevy debug system names, a display server, or a renderer.
 
 On the recorded build, Stage 1 / seed 17 clears at frame 787. Stage 2 / seed 17
 clears at frame 1087 after the stone's `move("down");` reports `blocked` at frame
-50. Both scenarios and reports are included here; the terrain was not edited to
-force these outcomes.
+50. The included Linux headless reports reflect the removal of duplicate moss
+colliders. The Windows hashes above describe the earlier build.
 
-The six-scale sweep (dev build) found one-cell steps and two-cell gaps for every
+The six-scale sweep (release, LTO off) found one-cell steps and two-cell gaps for every
 map size, direction, and approach. Identical-input apex/landing positions differ
 by less than 0.00001 cells across constant scales. The shared gameplay system now
 converts world-space motion when the viewport scale changes. The updated summary
@@ -334,9 +334,10 @@ records both `resize_apex_delta_cells` and `resize_landing_delta_cells`; the lat
 compares both coordinates of the six-frame-stable landing. World pixel positions
 change with the root scale while cell-space trajectories are preserved. Across
 all five mid-jump changes and twelve map/direction/approach combinations, the
-maximum apex-rise difference is 0.000003815 cells and the maximum landing-coordinate
-difference is 0.000001192 cells. All constant-scale probe observations and reach
-measurements match the previous reference summary exactly.
+maximum apex-rise difference is 0.000003338 cells and the maximum landing-coordinate
+difference is 0.000000477 cells. Removing the duplicate moss colliders changed
+some contact positions by up to 0.000021 cells. All takeoff results, apex and
+landing frames, and maximum steps and gaps match the previous summary.
 
 
 The schema-2 release benchmark completed 1,000 seeds × 1,800 frames with `--jobs 24` in
@@ -372,8 +373,11 @@ without changing those product capability restrictions.
 
 ## Player motion baselines
 
-`motion-baselines.json` fixes every-frame trajectory hashes measured before
-player parameterization, from main `14d8617ca764121eaa0e53055e4705deb90aad53`.
+`motion-baselines.json` records every-frame trajectory hashes at `956e8ed`.
+Removing duplicate moss colliders changed contact resolution in seven of the
+eight scenarios. Compared with the previous baseline, sampled player positions
+differ by less than 0.005 px per axis. Commands, sampled cells and goal frames
+match. The standing jump hash is unchanged.
 The synthetic RON maps below and the frozen Stage 1/2 fixtures live only in
 examples and are independent of product stage redesigns.
 
