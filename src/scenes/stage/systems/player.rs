@@ -271,6 +271,7 @@ type ResetPlayerComponents<'w> = (
     &'w mut PlayerAnimation,
     &'w mut Sprite,
     &'w PlayerSpawnState,
+    &'w mut CollidingEntities,
 );
 
 type PlayerGoalDescentComponents<'w> = (
@@ -285,6 +286,7 @@ type PlayerGoalDescentComponents<'w> = (
 pub fn reset_player_position(
     mut editor_state: ResMut<ScriptEditorState>,
     mut query: Query<ResetPlayerComponents<'_>, With<Player>>,
+    goals: Query<(), With<Goal>>,
 ) {
     if !editor_state.pending_player_reset {
         return;
@@ -292,7 +294,12 @@ pub fn reset_player_position(
 
     editor_state.pending_player_reset = false;
 
-    for (mut transform, mut velocity, mut motion, mut animation, mut sprite, spawn) in &mut query {
+    for (mut transform, mut velocity, mut motion, mut animation, mut sprite, spawn, mut contacts) in
+        &mut query
+    {
+        // Goal runs later in this Update, before physics refreshes contacts at spawn.
+        // A lingering goal sensor would immediately start another descent.
+        contacts.0.retain(|entity| !goals.contains(*entity));
         transform.translation = spawn.translation;
         transform.scale = Vec3::splat(spawn.scale);
 

@@ -114,7 +114,12 @@ impl StageCatalog {
         } else {
             category.stages.get(stage.display_number - 2).map(|s| &s.id)
         };
-        previous.is_some_and(|id| self.stage_by_id(id).is_some() && cleared.contains(id))
+        previous.is_some_and(|id| {
+            // An experimental category can refer back to the catalog end via unlock_after.
+            cleared.contains(id)
+                && self.stage_by_id(id).is_some()
+                && (stage.published || self.next_stage(id).is_some())
+        })
     }
 }
 

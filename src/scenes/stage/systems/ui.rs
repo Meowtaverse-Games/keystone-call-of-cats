@@ -281,6 +281,19 @@ impl Default for ScriptEditorState {
 }
 
 impl ScriptEditorState {
+    pub(super) fn reset_run(&mut self) {
+        self.controls_enabled = false;
+        self.pending_player_reset = false;
+        self.stage_cleared = false;
+        self.stage_clear_popup_open = false;
+        self.active_programs.clear();
+    }
+
+    fn return_to_stage_select(&mut self, next_state: &mut NextState<GameState>) {
+        self.reset_run();
+        next_state.set(GameState::SelectStage);
+    }
+
     /// Replaces buffers for the spawned stones and keeps the selected stone valid.
     pub(crate) fn resize_buffers(&mut self, stone_count: usize, saved_codes: Option<&[String]>) {
         self.buffers = (0..stone_count)
@@ -384,7 +397,7 @@ pub struct StageUIParams<'w, 's> {
     audio: Res<'w, AudioHandles>,
     settings: Res<'w, GameSettings>,
     stage_scripts: ResMut<'w, StageScripts>,
-    progression: Res<'w, StageProgressionState>,
+    progression: ResMut<'w, StageProgressionState>,
     tutorial_overlays: Query<'w, 's, Entity, With<StageTutorialOverlay>>,
     stone_capabilities: Res<'w, StoneCapabilities>,
     place_state: Option<Res<'w, PlaceState>>,
@@ -422,7 +435,7 @@ pub fn ui(
         audio,
         settings,
         mut stage_scripts,
-        progression,
+        mut progression,
         tutorial_overlays,
         stone_capabilities,
         place_state,
@@ -434,52 +447,29 @@ pub fn ui(
     let Ok(ctx) = contexts.ctx_mut() else {
         return;
     };
-    let mut action_from_keys = None;
-
-    ctx.input(|input| {
-        for action in EditorMenuAction::ALL {
-            if let Some(key) = action.key()
-                && input.key_pressed(key)
-            {
-                action_from_keys = Some(action);
-                break;
-            }
-        }
-    });
+    // A run or edit during descent would consume stage_cleared before progression
+    // and reset the player while PlayerGoalDescent still owns its transform.
+    let clearing = editor.stage_cleared || editor.stage_clear_popup_open;
+    let action_from_keys = if clearing {
+        vpl_switch.confirm_for_stone = None;
+        None
+    } else {
+        ctx.input(|input| {
+            EditorMenuAction::ALL
+                .into_iter()
+                .find(|action| action.key().is_some_and(|key| input.key_pressed(key)))
+        })
+    };
 
     let screen_width = ctx.input(|input| input.content_rect().width());
 
-    let mut style = (*ctx.global_style()).clone();
     if !*not_first {
-        style.text_styles.iter().for_each(|s| {
+        ctx.global_style().text_styles.iter().for_each(|s| {
             info!("Text style: {:?} => {:?}", s.0, s.1);
         });
         *not_first = true;
     }
-    style.text_styles = [
-        (
-            TextStyle::Heading,
-            FontId::new(scaled_panel_font_size(16.0, 0.0), Proportional),
-        ),
-        (
-            TextStyle::Body,
-            FontId::new(scaled_panel_font_size(10.0, 0.0), Proportional),
-        ),
-        (
-            TextStyle::Monospace,
-            FontId::new(scaled_panel_font_size(10.0, 0.0), Monospace),
-        ),
-        (
-            TextStyle::Button,
-            FontId::new(scaled_panel_font_size(10.0, 0.0), Proportional),
-        ),
-        (
-            TextStyle::Small,
-            FontId::new(scaled_panel_font_size(8.0, 0.0), Proportional),
-        ),
-    ]
-    .into();
-    ctx.set_global_style(style);
+    set_stage_text_styles(ctx);
 
     let (min_width, max_width) = if screen_width.is_finite() && screen_width > 0.0 {
         (screen_width * 0.125, screen_width * 0.5)
@@ -497,6 +487,7 @@ pub fn ui(
     let content_rect = ctx.content_rect();
     let content_height = content_rect.height();
     let left = egui::Area::new(Id::new("stage-left"))
+        .enabled(!clearing)
         .fixed_pos(content_rect.left_top())
         .default_size(egui::Vec2::new(default_width, content_height))
         .order(egui::Order::Foreground)
@@ -523,11 +514,7 @@ pub fn ui(
                 if ui.button(back_label.as_str()).clicked() {
                     play_ui_click(&mut commands, &audio, &settings);
 
-                    editor.controls_enabled = false;
-                    editor.pending_player_reset = false;
-                    editor.stage_cleared = false;
-                    editor.stage_clear_popup_open = false;
-                    next_state.set(GameState::SelectStage);
+                    editor.return_to_stage_select(&mut next_state);
                 }
 
                 ui.separator();
@@ -730,7 +717,7 @@ pub fn ui(
                 let help_height = help_anim * help_target_height;
 
                 let font_size = scaled_panel_font_size(BASE_EDITOR_FONT_SIZE, editor.font_offset);
-                let editing_locked = editor.controls_enabled;
+                let editing_locked = editor.controls_enabled || clearing;
 
                 let mut text_edit_response = None;
                 let mut text_before_edit: Option<String> = None;
@@ -867,7 +854,7 @@ pub fn ui(
                 }
 
                 let text_edited = text_edit_response.is_some_and(|r| r.changed());
-                if text_edited || vpl_code_changed {
+                if !clearing && (text_edited || vpl_code_changed) {
                     if text_edited && let Some(before) = &text_before_edit {
                         tidy_typed_code(before, &mut editor.buffers[idx], settings.script_language);
                     }
@@ -1000,30 +987,19 @@ pub fn ui(
         });
     let left = left.response.rect.width().clamp(min_width, max_width);
 
-    if editor.stage_clear_popup_open {
-        let mut popup_open = editor.stage_clear_popup_open;
-        let mut request_close = false;
-        let window_title = tr(&localization, "stage-ui-clear-window-title");
-        egui::Window::new(window_title)
-            .anchor(Align2::CENTER_CENTER, egui::Vec2::ZERO)
-            .resizable(false)
-            .collapsible(false)
-            .open(&mut popup_open)
-            .show(ctx, |ui| {
-                let heading = tr(&localization, "stage-ui-clear-heading");
-                ui.heading(heading);
-                ui.add_space(8.0);
-                let body = tr(&localization, "stage-ui-clear-body");
-                ui.label(body);
-                ui.add_space(12.0);
-                let ok = tr(&localization, "stage-ui-clear-ok");
-                if ui.button(ok.as_str()).clicked() {
-                    play_ui_click(&mut commands, &audio, &settings);
-                    request_close = true;
+    if editor.stage_clear_popup_open
+        && let Some(action) = completion_window(ctx, &localization)
+    {
+        play_ui_click(&mut commands, &audio, &settings);
+        match action {
+            CompletionAction::SelectStage => editor.return_to_stage_select(&mut next_state),
+            CompletionAction::Replay => {
+                editor.stage_clear_popup_open = false;
+                if let Some(stage) = progression.current_stage().cloned() {
+                    progression.select_stage(&stage);
                 }
-            });
-
-        editor.stage_clear_popup_open = popup_open && !request_close;
+            }
+        }
     }
 
     if let Some(stone_idx) = vpl_switch.confirm_for_stone {
@@ -1056,25 +1032,6 @@ pub fn ui(
         }
     }
 
-    // // Draw in-stage (non-popup) clear banner while stage_cleared is true.
-    // if editor.stage_cleared {
-    //     let banner = tr(&localization, "stage-ui-feedback-goal");
-    //     let font_id = FontId::new(48.0, Proportional);
-    //     let painter = ctx.layer_painter(egui::LayerId::new(
-    //         egui::Order::Foreground,
-    //         egui::Id::new("stage_clear_banner"),
-    //     ));
-    //     // Use content_rect per updated egui API.
-    //     let center = ctx.content_rect().center();
-    //     painter.text(
-    //         center,
-    //         Align2::CENTER_CENTER,
-    //         banner,
-    //         font_id,
-    //         egui::Color32::from_rgb(255, 255, 200),
-    //     );
-    // }
-
     // Display stage name in top-right corner
     let stage_name = progression
         .current_stage()
@@ -1102,6 +1059,98 @@ pub fn ui(
         );
         letterbox_offsets.left = left;
     }
+}
+
+fn set_stage_text_styles(ctx: &egui::Context) {
+    let mut style = (*ctx.global_style()).clone();
+    style.text_styles = [
+        (
+            TextStyle::Heading,
+            FontId::new(scaled_panel_font_size(16.0, 0.0), Proportional),
+        ),
+        (
+            TextStyle::Body,
+            FontId::new(scaled_panel_font_size(10.0, 0.0), Proportional),
+        ),
+        (
+            TextStyle::Monospace,
+            FontId::new(scaled_panel_font_size(10.0, 0.0), Monospace),
+        ),
+        (
+            TextStyle::Button,
+            FontId::new(scaled_panel_font_size(10.0, 0.0), Proportional),
+        ),
+        (
+            TextStyle::Small,
+            FontId::new(scaled_panel_font_size(8.0, 0.0), Proportional),
+        ),
+    ]
+    .into();
+    ctx.set_global_style(style);
+}
+
+enum CompletionAction {
+    SelectStage,
+    Replay,
+}
+
+fn completion_window(ctx: &egui::Context, localization: &Localization) -> Option<CompletionAction> {
+    let mut open = true;
+    let mut action = None;
+    let title = tr(localization, "stage-ui-complete-window-title");
+    let body = tr(localization, "stage-ui-complete-body");
+    let style = ctx.global_style();
+    let width = ctx.fonts_mut(|fonts| {
+        let close = fonts.row_height(&TextStyle::Heading.resolve(&style));
+        let mut measure = |text: &str, kind: TextStyle| {
+            fonts
+                .layout_no_wrap(text.to_owned(), kind.resolve(&style), egui::Color32::WHITE)
+                .size()
+                .x
+        };
+        // egui centers the title between two spacers, then reserves a square
+        // one heading row high for the close button (three gaps in total).
+        let title_width =
+            measure(&title, TextStyle::Heading) + close + 3.0 * style.spacing.item_spacing.x;
+        title_width.max(measure(&body, TextStyle::Body))
+    });
+    let outer_width = (width + egui::Frame::window(&style).total_margin().sum().x).ceil();
+    egui::Window::new(title)
+        .min_width(outer_width)
+        .anchor(Align2::CENTER_CENTER, egui::Vec2::ZERO)
+        .order(egui::Order::Foreground)
+        .resizable(false)
+        .collapsible(false)
+        .open(&mut open)
+        .show(ctx, |ui| {
+            ui.heading(tr(localization, "stage-ui-complete-heading"));
+            ui.add_space(8.0);
+            ui.label(body);
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                if ui
+                    .button(tr(localization, "stage-ui-complete-select"))
+                    .clicked()
+                {
+                    action = Some(CompletionAction::SelectStage);
+                }
+                if ui
+                    .button(tr(localization, "stage-ui-complete-replay"))
+                    .clicked()
+                {
+                    action = Some(CompletionAction::Replay);
+                }
+            });
+        });
+
+    // Dismissing the window also leaves a fresh stage ready for the next run.
+    if !open
+        || ctx
+            .input(|input| input.key_pressed(egui::Key::Escape) || input.key_pressed(egui::Key::F3))
+    {
+        action.get_or_insert(CompletionAction::Replay);
+    }
+    action
 }
 
 /// Each frame, pull at most one next command from the active program and append it to the Stone.
@@ -1662,6 +1711,96 @@ mod tests {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn completion_window_fits_from_first_visible_frame_in_every_locale() {
+        use super::{AssetStore, FontKey, completion_window, egui, set_stage_text_styles, tr};
+        use crate::{
+            scenes::assets::DEFAULT_GROUP,
+            util::{
+                font::apply_font_for_locale, localization::stage_title_tests::load_localizations,
+            },
+        };
+        use bevy::prelude::{Assets, Font};
+        let mut store = AssetStore::default();
+        let mut fonts = Assets::default();
+        for &(key, path) in DEFAULT_GROUP.fonts {
+            if key == FontKey::Default as u32 || key == FontKey::Chinese as u32 {
+                let bytes =
+                    std::fs::read(format!("{}/assets/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+                store.insert_font(key, fonts.add(Font::from_bytes(bytes)));
+            }
+        }
+        for localization in load_localizations() {
+            let locale = localization.locales().next().unwrap().to_string();
+            let title = tr(&localization, "stage-ui-complete-window-title");
+            for (w, h, dpi) in [
+                (1097., 686., 1.75),
+                (960., 540., 1.),
+                (1280., 720., 1.),
+                (1920., 1080., 1.),
+            ] {
+                let ctx = egui::Context::default();
+                apply_font_for_locale(&ctx, &locale, &store, &fonts);
+                let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w, h));
+                let mut first_width = None;
+                let mut visible = 0;
+                for frame in 0..8 {
+                    let mut input = egui::RawInput {
+                        screen_rect: Some(screen),
+                        time: Some(frame as f64 / 30.0),
+                        ..Default::default()
+                    };
+                    input
+                        .viewports
+                        .get_mut(&egui::ViewportId::ROOT)
+                        .unwrap()
+                        .native_pixels_per_point = Some(dpi);
+                    let output = ctx.run_ui(input, |_| {
+                        set_stage_text_styles(&ctx);
+                        completion_window(&ctx, &localization);
+                    });
+                    let texts: Vec<_> = output
+                        .shapes
+                        .iter()
+                        .filter_map(|shape| match &shape.shape {
+                            egui::Shape::Text(text) => Some(text),
+                            _ => None,
+                        })
+                        .collect();
+                    if !texts.is_empty() {
+                        visible += 1;
+                        let rect = ctx
+                            .memory(|m| m.area_rect(egui::Id::new(Some(title.as_str()))))
+                            .unwrap();
+                        let label = format!("{locale} {w}x{h} frame {frame} {rect:?}");
+                        assert!(texts.iter().any(|t| t.galley.text() == title), "{label}");
+                        assert!(screen.contains_rect(rect), "{label}");
+                        assert!(rect.center().distance(screen.center()) <= 1.0, "{label}");
+                        assert!(
+                            (rect.width() - *first_width.get_or_insert(rect.width())).abs() <= 1.0,
+                            "{label}"
+                        );
+                        assert_eq!(texts.len(), 5, "{label}");
+                        for text in texts {
+                            assert!(
+                                rect.expand(1.0).contains_rect(text.visual_bounding_rect()),
+                                "{label} {:?}",
+                                text.galley.text()
+                            );
+                            assert!(
+                                !text.galley.elided && text.galley.rows.len() == 1,
+                                "{label} {:?}",
+                                text.galley.text()
+                            );
+                        }
+                    }
+                    output.drop_without_applying_deltas();
+                }
+                assert!(visible >= 5, "{locale} {w}x{h}");
             }
         }
     }

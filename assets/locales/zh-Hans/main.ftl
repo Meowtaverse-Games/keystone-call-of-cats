@@ -133,6 +133,11 @@ stage-ui-clear-window-title = 关卡通过！
 stage-ui-clear-heading = 已到达终点。
 stage-ui-clear-body = 在挑战下一关之前，先休息一下吧。
 stage-ui-clear-ok = 确定
+stage-ui-complete-window-title = 全部通关！
+stage-ui-complete-heading = 恭喜你！
+stage-ui-complete-body = 你已通过所有关卡。感谢游玩！
+stage-ui-complete-select = 返回关卡选择
+stage-ui-complete-replay = 再玩一次
 
 stage-ui-command-help-button = 命令说明
 stage-ui-command-help-title = 命令说明

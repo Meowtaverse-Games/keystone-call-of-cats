@@ -133,6 +133,11 @@ stage-ui-clear-window-title = Stage Clear!
 stage-ui-clear-heading = Goal reached.
 stage-ui-clear-body = Catch your breath before the next challenge.
 stage-ui-clear-ok = OK
+stage-ui-complete-window-title = All Stages Cleared!
+stage-ui-complete-heading = Congratulations!
+stage-ui-complete-body = You cleared every stage. Thanks for playing!
+stage-ui-complete-select = Stage Select
+stage-ui-complete-replay = Play Again
 
 stage-ui-command-help-button = Command reference
 stage-ui-command-help-title = Command reference
