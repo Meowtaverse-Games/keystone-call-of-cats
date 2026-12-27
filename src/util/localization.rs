@@ -17,6 +17,8 @@ pub fn tr_or(localization: &Localization, key: &str, fallback: &str) -> String {
         .unwrap_or_else(|| fallback.to_string())
 }
 
+/// Values are parsed as a request. Use `translate` for user input or error
+/// messages that may contain delimiters such as `.` or `&`.
 pub fn tr_with_args(localization: &Localization, key: &str, args: &[(&str, &str)]) -> String {
     if args.is_empty() {
         return tr(localization, key);
@@ -72,29 +74,33 @@ pub fn localized_stage_name(localization: &Localization, stage: &StageMeta) -> S
 
 pub fn script_error_message(localization: &Localization, error: &ScriptExecutionError) -> String {
     match error {
-        ScriptExecutionError::InvalidMoveDirection { direction } => tr_with_args(
+        ScriptExecutionError::InvalidMoveDirection { direction } => translate(
             localization,
             "stage-ui-error-invalid-move-direction",
             &[("direction", direction.as_str())],
-        ),
+        )
+        .unwrap_or_else(|| error.to_string()),
         ScriptExecutionError::InvalidSleepDuration => {
             tr(localization, "stage-ui-error-invalid-sleep-duration")
         }
-        ScriptExecutionError::InvalidTurn { direction } => tr_with_args(
+        ScriptExecutionError::InvalidTurn { direction } => translate(
             localization,
             "stage-ui-error-invalid-turn",
             &[("direction", direction.as_str())],
-        ),
-        ScriptExecutionError::Engine(message) => tr_with_args(
+        )
+        .unwrap_or_else(|| error.to_string()),
+        ScriptExecutionError::Engine(message) => translate(
             localization,
             "stage-ui-error-engine",
             &[("message", message.as_str())],
-        ),
-        ScriptExecutionError::UnsupportedLanguage(language) => tr_with_args(
+        )
+        .unwrap_or_else(|| error.to_string()),
+        ScriptExecutionError::UnsupportedLanguage(language) => translate(
             localization,
             "stage-ui-error-unsupported-language",
             &[("language", language.as_str())],
-        ),
+        )
+        .unwrap_or_else(|| error.to_string()),
         ScriptExecutionError::NonAsciiOutsideText { line, character } => {
             let line = line.to_string();
             if *character == '\u{3000}' {
@@ -253,7 +259,97 @@ mod tests {
     use fluent::{FluentBundle, FluentResource};
     use unic_langid::LanguageIdentifier;
 
-    use super::translate;
+    use super::{script_error_message, stage_title_tests::load_localizations, translate};
+    use crate::{
+        resources::script_engine::{KeystoneScriptExecutor, RhaiScriptExecutor},
+        util::script_types::{ScriptExecutionError, ScriptStepper},
+    };
+
+    #[test]
+    fn script_errors_preserve_executor_messages() {
+        let keystone = KeystoneScriptExecutor::default()
+            .compile_step("loop", None)
+            .err()
+            .expect("loop needs a count");
+        let rhai = RhaiScriptExecutor::default()
+            .compile_step(r#"mov("right");"#, None)
+            .err()
+            .expect("mov is undefined");
+
+        let localizations = load_localizations();
+        for (error, separator) in [(keystone, '.'), (rhai, '&')] {
+            let ScriptExecutionError::Engine(message) = &error else {
+                panic!("unexpected error: {error:?}");
+            };
+            assert!(message.contains(separator), "{message}");
+            for (localization, prefix) in localizations.iter().zip([
+                "スクリプト実行エラー: ",
+                "Script runtime error: ",
+                "脚本运行错误: ",
+            ]) {
+                assert_eq!(
+                    script_error_message(localization, &error),
+                    format!("{prefix}{message}")
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn script_errors_preserve_literal_arguments() {
+        use ScriptExecutionError::*;
+
+        let localizations = load_localizations();
+        for value in [".&=?\"'{}\n日本語", "1.50", "01", ""] {
+            let cases = [
+                (
+                    Engine(value.into()),
+                    [
+                        format!("スクリプト実行エラー: {value}"),
+                        format!("Script runtime error: {value}"),
+                        format!("脚本运行错误: {value}"),
+                    ],
+                ),
+                (
+                    InvalidMoveDirection {
+                        direction: value.into(),
+                    },
+                    [
+                        format!(
+                            "move命令にはleft/top/right/downのいずれかを指定してください: {value}"
+                        ),
+                        format!("move() needs left/top/right/down but got \"{value}\"."),
+                        format!("move命令必须指定 left/top/right/down 其中之一: {value}"),
+                    ],
+                ),
+                (
+                    InvalidTurn {
+                        direction: value.into(),
+                    },
+                    [
+                        format!(
+                            "turn には left か right を書いてください。「{value}」は使えません。"
+                        ),
+                        format!("turn can only use left or right, not \"{value}\"."),
+                        format!("turn 只能使用 left 或 right，不能使用「{value}」。"),
+                    ],
+                ),
+                (
+                    UnsupportedLanguage(value.into()),
+                    [
+                        format!("サポートされていないスクリプト言語です: {value}"),
+                        format!("Script language \"{value}\" is not supported."),
+                        format!("不支持的脚本语言: {value}"),
+                    ],
+                ),
+            ];
+            for (error, expected) in cases {
+                for (localization, text) in localizations.iter().zip(expected) {
+                    assert_eq!(script_error_message(localization, &error), text);
+                }
+            }
+        }
+    }
 
     const LOCALES: [&str; 3] = ["en-US", "ja-JP", "zh-Hans"];
 
