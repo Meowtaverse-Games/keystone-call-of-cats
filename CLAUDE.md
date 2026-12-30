@@ -11,7 +11,7 @@ Keystone: Call of Cats — a 2D puzzle game where the player guides cats and sto
 - Run (release / optimized): `cargo run --release`
 - Tests: `cargo test`
 - Lint: `cargo clippy`
-- macOS .app bundle: `./scripts/build_macos.sh` (set `ENABLE_STEAM=false` for non-Steam builds)
+- Universal macOS .app bundle: install both Rust targets (aarch64-apple-darwin and x86_64-apple-darwin), run `ENABLE_STEAM=false ./scripts/build_macos.sh`, then `./scripts/verify_macos_bundle.sh target/release/KeystoneCC.app`.
 - Deploy to itch.io: `./scripts/deploy_itch.sh` (requires `butler`)
 - Sync Japanese translations from Google Sheet → `assets/locales/ja-JP/main.ftl`: `./scripts/export_ftl.sh`
 
