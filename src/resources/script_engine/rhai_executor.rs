@@ -10,7 +10,7 @@ use std::{
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, AtomicUsize, Ordering},
-        mpsc::{self, Receiver, RecvTimeoutError, SyncSender, TrySendError},
+        mpsc::{self, Receiver, RecvTimeoutError, SyncSender},
     },
     thread::JoinHandle,
     time::Duration,
@@ -151,8 +151,7 @@ struct CommandValue();
 /// What the VM thread hands back for one step.
 enum StepEvent {
     Command(ScriptCommand),
-    /// Blocking steps only: the VM has nothing to do this frame, so `next` must
-    /// return instead of holding the frame until another stone sends a signal.
+    /// An unanswered `receive` also ends a step, so the next poll can resume it.
     Waiting,
 }
 
@@ -210,14 +209,12 @@ impl CommandEmitter {
         sender: SyncSender<StepEvent>,
         stop_flag: Arc<AtomicBool>,
         resume: Arc<Mutex<Receiver<()>>>,
-        blocking_steps: bool,
     ) -> Self {
         Self {
             target: CommandEmitterTarget::Stream(CommandStream {
                 sender,
                 stop_flag,
                 resume,
-                blocking_steps,
             }),
         }
     }
@@ -284,21 +281,11 @@ struct CommandStream {
     sender: SyncSender<StepEvent>,
     stop_flag: Arc<AtomicBool>,
     resume: Arc<Mutex<Receiver<()>>>,
-    blocking_steps: bool,
 }
 
 impl CommandStream {
     fn send(&self, command: ScriptCommand) -> Result<(), Box<EvalAltResult>> {
         self.yield_event(StepEvent::Command(command))
-    }
-
-    /// Give up the current frame while `receive` has no signal to consume.
-    fn wait_for_next_step(&self) -> Result<(), Box<EvalAltResult>> {
-        if self.blocking_steps {
-            self.yield_event(StepEvent::Waiting)
-        } else {
-            wait_for_resume(&self.resume, &self.stop_flag)
-        }
     }
 
     fn yield_event(&self, event: StepEvent) -> Result<(), Box<EvalAltResult>> {
@@ -555,7 +542,7 @@ fn receive_signal(
         }
         match &emitter.target {
             CommandEmitterTarget::Recorder(_) => return Ok(CommandValue()),
-            CommandEmitterTarget::Stream(stream) => stream.wait_for_next_step()?,
+            CommandEmitterTarget::Stream(stream) => stream.yield_event(StepEvent::Waiting)?,
         }
     }
 }
@@ -737,6 +724,7 @@ struct RhaiScriptProgram {
     stop_flag: Arc<AtomicBool>,
     handle: Option<JoinHandle<()>>,
     resume_tx: SyncSender<()>,
+    step_in_flight: bool,
     shared_state: SharedScriptState,
     runtime_error: Arc<Mutex<Option<ScriptExecutionError>>>,
 }
@@ -772,8 +760,7 @@ impl RhaiScriptProgram {
             });
         }
 
-        let emitter =
-            CommandEmitter::stream(sender, stop_flag.clone(), resume_rx.clone(), blocking_steps);
+        let emitter = CommandEmitter::stream(sender, stop_flag.clone(), resume_rx.clone());
         register_commands(
             &mut engine,
             emitter,
@@ -814,6 +801,7 @@ impl RhaiScriptProgram {
             stop_flag,
             handle: Some(handle),
             resume_tx,
+            step_in_flight: false,
             shared_state,
             runtime_error,
         })
@@ -829,23 +817,23 @@ impl RhaiScriptProgram {
 
 impl ScriptProgram for RhaiScriptProgram {
     fn next(&mut self, state: &ScriptState) -> Option<ScriptCommand> {
+        // A running loop may read sensors without ever yielding a command.
         self.shared_state.write(state);
-        if self.blocking_steps {
-            self.step_operations.store(0, Ordering::Relaxed);
-        }
 
-        if self.blocking_steps {
-            // The resume channel is a rendezvous channel. A nonblocking send can
-            // miss a worker that has not reached its receive yet, leaving both
-            // sides waiting forever when command reception below is blocking.
-            if self.resume_tx.send(()).is_err() {
+        // A slow step may deliver its command in a later frame. Until we
+        // consume that event, even a worker already waiting for a resume
+        // must not start the *next* step with this poll's state.
+        if !self.step_in_flight {
+            if self.blocking_steps {
+                self.step_operations.store(0, Ordering::Relaxed);
+                // Deterministic execution must not miss a rendezvous.
+                if self.resume_tx.send(()).is_err() {
+                    return None;
+                }
+            } else if self.resume_tx.try_send(()).is_err() {
                 return None;
             }
-        } else {
-            match self.resume_tx.try_send(()) {
-                Ok(_) | Err(TrySendError::Full(_)) => {}
-                Err(TrySendError::Disconnected(_)) => return None,
-            }
+            self.step_in_flight = true;
         }
 
         let result = {
@@ -861,8 +849,14 @@ impl ScriptProgram for RhaiScriptProgram {
         };
 
         match result {
-            Ok(StepEvent::Command(command)) => Some(command),
-            Ok(StepEvent::Waiting) | Err(RecvTimeoutError::Timeout) => None,
+            Ok(event) => {
+                self.step_in_flight = false;
+                match event {
+                    StepEvent::Command(command) => Some(command),
+                    StepEvent::Waiting => None,
+                }
+            }
+            Err(RecvTimeoutError::Timeout) => None,
             Err(RecvTimeoutError::Disconnected) => {
                 self.stop_and_join();
                 None
@@ -1113,6 +1107,82 @@ mod tests {
             }
             thread::yield_now();
         }
+    }
+
+    #[test]
+    fn polling_a_late_command_does_not_resume_the_next_step() {
+        within_deadline("late command", || {
+            let mut program = RhaiScriptProgram::spawn(
+                r#"loop { if is_touched() { move_down(); } else { move_left(); } }"#.into(),
+                None,
+                false,
+                SharedSignals::default(),
+            )
+            .unwrap();
+            // Relay both directions by hand. The single slot stands in for
+            // a worker ready to accept try_send, independent of scheduling.
+            let (resume, permits) = mpsc::sync_channel(1);
+            let worker = std::mem::replace(&mut program.resume_tx, resume);
+            let (buffer, events) = mpsc::sync_channel(1);
+            let replies = std::mem::replace(program.receiver.get_mut().unwrap(), events);
+            let deliver_step = || {
+                permits.try_recv().expect("poll should resume the VM");
+                worker.send(()).unwrap();
+                buffer.send(replies.recv().unwrap()).unwrap();
+            };
+
+            let touched = ScriptState::from([(
+                PLAYER_TOUCHED_STATE_KEY.to_string(),
+                ScriptStateValue::Bool(true),
+            )]);
+            let untouched = ScriptState::from([(
+                PLAYER_TOUCHED_STATE_KEY.to_string(),
+                ScriptStateValue::Bool(false),
+            )]);
+
+            // Force the timeout, then buffer the first move before the next poll.
+            assert!(program.next(&touched).is_none());
+            deliver_step();
+            assert!(matches!(
+                program.next(&touched),
+                Some(ScriptCommand::Move(MoveDirection::Down))
+            ));
+            assert_eq!(
+                permits.try_recv(),
+                Err(mpsc::TryRecvError::Empty),
+                "receiving the late move must not permit another move while still touched"
+            );
+
+            // Only the poll after the stone has moved can resume the worker.
+            assert!(program.next(&untouched).is_none());
+            deliver_step();
+            assert!(matches!(
+                program.next(&untouched),
+                Some(ScriptCommand::Move(MoveDirection::Left))
+            ));
+        });
+    }
+
+    #[test]
+    fn a_step_that_never_yields_can_still_be_polled_and_stopped() {
+        within_deadline("commandless loop", || {
+            let signals = SharedSignals::default();
+            let mut program = RhaiScriptProgram::spawn(
+                r#"send("started"); loop {}"#.into(),
+                None,
+                false,
+                signals.clone(),
+            )
+            .unwrap();
+            let state = ScriptState::new();
+            while !signals.lock().unwrap().contains("started") {
+                assert!(program.next(&state).is_none());
+                thread::yield_now();
+            }
+            assert!(program.next(&state).is_none());
+            assert!(program.step_in_flight);
+            drop(program);
+        });
     }
 
     #[test]
