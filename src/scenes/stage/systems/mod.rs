@@ -580,9 +580,10 @@ pub fn advance_stage_if_cleared(
     storage: Option<Res<FileStorageResource>>,
     stage_catalog: Res<StageCatalog>,
     localization: Res<Localization>,
-    descent_query: Query<(), With<PlayerGoalDescent>>,
+    players: Query<(Entity, Has<PlayerGoalDescent>), With<Player>>,
+    mut commands: Commands,
 ) {
-    if !editor_state.stage_cleared || !descent_query.is_empty() {
+    if !editor_state.stage_cleared || players.iter().any(|(_, descending)| descending) {
         return;
     }
 
@@ -609,6 +610,12 @@ pub fn advance_stage_if_cleared(
         info!("Advancing to next stage");
     } else {
         info!("No more stages to advance to");
+        // Unlike an advance, the popup keeps this stage alive. Retire the
+        // descending player before rendering or physics can move it again.
+        // Replay and stage selection both spawn a fresh player.
+        for (entity, _) in &players {
+            commands.entity(entity).despawn();
+        }
         editor_state.stage_clear_popup_open = true;
         editor_state.last_run_feedback = Some(tr(&localization, "stage-ui-feedback-complete"));
     }
