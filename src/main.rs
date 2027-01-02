@@ -153,6 +153,14 @@ fn main() {
         mode: bevy_embedded_assets::PluginMode::ReplaceDefault,
     });
 
+    let mut asset_path = "assets".to_string();
+    if cfg!(target_os = "macos")
+        && let Ok(executable) = env::current_exe()
+        && let Some(assets) = util::macos_bundle::asset_dir(&executable)
+    {
+        asset_path = assets.to_string_lossy().into_owned();
+    }
+
     app.add_plugins((
         #[cfg(feature = "steam")]
         SteamPlugin::new(steam_app_id),
@@ -160,7 +168,7 @@ fn main() {
         SettingsPlugin,
         DefaultPlugins
             .set(AssetPlugin {
-                file_path: "assets".to_string(),
+                file_path: asset_path,
                 watch_for_changes_override: Some(true),
                 ..default()
             })

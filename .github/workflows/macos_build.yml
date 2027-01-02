@@ -3,47 +3,92 @@ name: MacOS Build
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   build:
     runs-on: macos-latest
-
+    timeout-minutes: 120
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_PAT }}
+          persist-credentials: false
 
-    - name: Install Rust toolchain
-      uses: dtolnay/rust-toolchain@stable
-      with:
-        toolchain: stable
-        target: x86_64-apple-darwin
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
 
-    - name: Cache cargo registry
-      uses: actions/cache@v4
-      with:
-        path: |
-          ~/.cargo/bin/
-          ~/.cargo/registry/index/
-          ~/.cargo/registry/cache/
-          ~/.cargo/git/db/
-          target/
-        key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-cargo-
+      - uses: Swatinem/rust-cache@v2
 
-    - name: Build
-      run: |
-        chmod +x scripts/build_macos.sh
-        ./scripts/build_macos.sh
+      - name: Build universal app
+        env:
+          ENABLE_STEAM: "false"
+        run: ./scripts/build_macos.sh
 
-    - name: Package
-      run: |
-        cd target/release
-        zip -r KeystoneCC.app.zip KeystoneCC.app
+      - name: Verify signed bundle
+        run: ./scripts/verify_macos_bundle.sh target/release/KeystoneCC.app
 
-    - name: Upload Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: keystone-cc-macos-app
-        path: target/release/KeystoneCC.app.zip
+      - name: Package
+        working-directory: target/release
+        run: zip -qry KeystoneCC.app.zip KeystoneCC.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keystone-cc-macos-app
+          path: target/release/KeystoneCC.app.zip
+          if-no-files-found: error
+
+  smoke:
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: keystone-cc-macos-app
+
+      - name: Unpack and verify signature
+        run: |
+          unzip -q KeystoneCC.app.zip
+          codesign --verify --deep --strict --verbose=2 KeystoneCC.app
+
+      - name: Launch the packaged app and check the smoke report
+        shell: python3 {0}
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+
+          executable = Path.cwd() / "KeystoneCC.app/Contents/MacOS/keystone-cc"
+          save = Path(os.environ["RUNNER_TEMP"]) / "smoke-save"
+          save.mkdir()
+          results = Path.cwd() / "smoke-results"
+          results.mkdir()
+          report = results / "report.json"
+          with (results / "stdout.log").open("wb") as stdout, (results / "stderr.log").open("wb") as stderr:
+              subprocess.run(
+                  [executable, "--ci-smoke", "--ci-smoke-report", report],
+                  cwd="/",
+                  env={**os.environ, "KEYSTONE_CI_SAVE_DIR": str(save)},
+                  stdout=stdout,
+                  stderr=stderr,
+                  timeout=180,
+                  check=True,
+              )
+          data = json.loads(report.read_text())
+          if data.get("status") != "ready" or data.get("source_sha") != os.environ["GITHUB_SHA"]:
+              raise SystemExit(f"Unexpected smoke report: {data}")
+
+      - name: Upload smoke logs and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keystone-cc-macos-smoke
+          path: smoke-results/
