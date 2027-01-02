@@ -482,6 +482,7 @@ pub fn setup(mut commands: Commands, mut params: StageSetupParams) {
             editor.set_tutorial_for_stage(&current_stage_id);
             editor.set_command_help_for_stage(&current_stage_id);
             editor.reset_run();
+            editor.last_run_feedback = None;
             editor.buffers.clear();
         }
         None => ui::init_editor_state(&mut commands, &current_stage_id),
@@ -579,9 +580,10 @@ pub fn advance_stage_if_cleared(
     storage: Option<Res<FileStorageResource>>,
     stage_catalog: Res<StageCatalog>,
     localization: Res<Localization>,
-    descent_query: Query<(), With<PlayerGoalDescent>>,
+    players: Query<(Entity, Has<PlayerGoalDescent>), With<Player>>,
+    mut commands: Commands,
 ) {
-    if !editor_state.stage_cleared || !descent_query.is_empty() {
+    if !editor_state.stage_cleared || players.iter().any(|(_, descending)| descending) {
         return;
     }
 
@@ -608,6 +610,12 @@ pub fn advance_stage_if_cleared(
         info!("Advancing to next stage");
     } else {
         info!("No more stages to advance to");
+        // Unlike an advance, the popup keeps this stage alive. Retire the
+        // descending player before rendering or physics can move it again.
+        // Replay and stage selection both spawn a fresh player.
+        for (entity, _) in &players {
+            commands.entity(entity).despawn();
+        }
         editor_state.stage_clear_popup_open = true;
         editor_state.last_run_feedback = Some(tr(&localization, "stage-ui-feedback-complete"));
     }
@@ -931,6 +939,52 @@ mod tests {
         }
     }
 
+    fn stage_setup_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(AssetPlugin::default())
+            .init_asset::<TextureAtlasLayout>()
+            .init_resource::<VplState>()
+            .insert_resource(PlayerPhysicsParams::embedded())
+            .insert_resource(AssetStore::default())
+            .insert_resource(ScaledViewport::new(Vec2::ONE))
+            .insert_resource(LetterboxOffsets::default())
+            .insert_resource(TiledMapAssets {
+                tileset: crate::resources::tiled::Tileset { image: None },
+            })
+            .insert_resource(Localization::new());
+        app
+    }
+
+    #[test]
+    fn entering_a_stage_from_selection_discards_previous_feedback() {
+        let catalog = StageCatalog::load_from_assets();
+        let mut app = stage_setup_app();
+        let world = app.world_mut();
+        world.init_resource::<StageProgressionState>();
+        world.init_resource::<ScriptEditorState>();
+        for (id, feedback) in [
+            ("move-01", "stage-ui-feedback-complete"),
+            ("move-01", "stage-ui-feedback-stopped"),
+            ("move-02", "stage-ui-feedback-stopped"),
+            ("move-01", "error"),
+        ] {
+            world
+                .resource_mut::<StageProgressionState>()
+                .select_stage(catalog.stage_by_id(&id.into()).unwrap());
+            let mut editor = world.resource_mut::<ScriptEditorState>();
+            editor.last_run_feedback = Some(feedback.into());
+            editor.reset_run();
+            assert_eq!(editor.last_run_feedback.as_deref(), Some(feedback));
+            world.run_system_once(setup).unwrap();
+            assert!(
+                world
+                    .resource::<ScriptEditorState>()
+                    .last_run_feedback
+                    .is_none()
+            );
+        }
+    }
+
     #[test]
     fn reload_system_invalidates_external_ownership_before_rebuilding_the_stage() {
         let profile = LaunchProfile {
@@ -950,19 +1004,8 @@ mod tests {
         external_state.generation = 9;
         external_state.owner = true;
 
-        let mut app = App::new();
-        app.add_plugins(AssetPlugin::default())
-            .init_asset::<TextureAtlasLayout>()
-            .init_resource::<VplState>()
-            .insert_resource(PlayerPhysicsParams::embedded())
-            .insert_resource(AssetStore::default())
-            .insert_resource(ScaledViewport::new(Vec2::ONE))
-            .insert_resource(LetterboxOffsets::default())
-            .insert_resource(TiledMapAssets {
-                tileset: crate::resources::tiled::Tileset { image: None },
-            })
-            .insert_resource(Localization::new())
-            .insert_resource(progression)
+        let mut app = stage_setup_app();
+        app.insert_resource(progression)
             .insert_resource(bridge)
             .insert_resource(receiver)
             .insert_resource(external_state);

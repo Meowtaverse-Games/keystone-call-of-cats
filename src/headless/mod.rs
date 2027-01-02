@@ -973,6 +973,35 @@ mod tests {
         assert!(world.get::<PlayerGoalDescent>(player).is_none());
     }
 
+    fn assert_fresh_player(world: &mut World) {
+        use crate::scenes::stage::components::{PlayerGoalDescent, PlayerMotion, PlayerSpawnState};
+
+        let player = world
+            .query_filtered::<Entity, With<Player>>()
+            .single(world)
+            .unwrap();
+        let spawn = world.get::<PlayerSpawnState>(player).unwrap();
+        assert_eq!(
+            world.get::<Transform>(player).unwrap().translation,
+            spawn.translation
+        );
+        assert_eq!(
+            world.get::<GravityScale>(player).unwrap().0,
+            world.resource::<PlayerPhysicsParams>().gravity_scale
+                * world.resource::<ScaledViewport>().scale
+        );
+        assert_eq!(
+            world.get::<CollisionLayers>(player),
+            Some(&CollisionLayers::DEFAULT)
+        );
+        assert_ne!(world.get::<Visibility>(player), Some(&Visibility::Hidden));
+        assert!(!world.get::<Sprite>(player).unwrap().flip_x);
+        let motion = world.get::<PlayerMotion>(player).unwrap();
+        assert_eq!(motion.direction, 1.);
+        assert!(!motion.is_climbing);
+        assert!(world.get::<PlayerGoalDescent>(player).is_none());
+    }
+
     #[test]
     fn final_goal_waits_for_descent_then_reloads_and_accepts_f3() {
         use crate::{
@@ -1043,11 +1072,16 @@ mod tests {
         let editor = app.world().resource::<ScriptEditorState>();
         assert!(editor.stage_cleared);
         assert!(!editor.controls_enabled && !editor.stage_clear_popup_open);
-        // Finishing the descent opens the window; idling keeps it open.
-        for _ in 0..2 {
+        assert!(app.world().get::<Player>(player).is_some());
+        // The popup outlives the player, including across viewport updates.
+        for frame in 0..60 {
+            if frame == 30 {
+                app.world_mut().resource_mut::<ScaledViewport>().scale = 0.75;
+            }
             app.update();
             let editor = app.world().resource::<ScriptEditorState>();
             assert!(editor.stage_clear_popup_open);
+            assert!(app.world().get_entity(player).is_err());
             assert!(!editor.controls_enabled && !editor.stage_cleared);
         }
 
@@ -1057,6 +1091,7 @@ mod tests {
         app.update();
         let world = app.world_mut();
         assert!(world.get::<Player>(player).is_none());
+        assert_fresh_player(world);
         assert_eq!(
             world
                 .resource::<systems::StageProgressionState>()
@@ -1074,6 +1109,33 @@ mod tests {
         press(app.world_mut(), egui::Key::F3);
         app.update();
         assert!(!app.world().resource::<ScriptEditorState>().controls_enabled);
+
+        // Clear again after replay, then exercise the exit/entry systems used
+        // when selecting the same stage from the stage list.
+        for from_selection in [false, true] {
+            let world = app.world_mut();
+            if from_selection {
+                world.run_system_once(systems::cleanup).unwrap();
+                world
+                    .resource_mut::<systems::StageProgressionState>()
+                    .select_stage(last);
+                world.run_system_once(systems::setup).unwrap();
+                assert_fresh_player(world);
+            }
+            let replay_player = inject_goal_contact(world);
+            world.resource_mut::<ScriptEditorState>().controls_enabled = true;
+            world
+                .run_system_once(systems::check_goal_completion)
+                .unwrap();
+            app.update();
+            app.update();
+            assert!(
+                app.world()
+                    .resource::<ScriptEditorState>()
+                    .stage_clear_popup_open
+            );
+            assert!(app.world().get_entity(replay_player).is_err());
+        }
     }
 
     fn product_stage_scenario(stage: &str) -> Scenario {
