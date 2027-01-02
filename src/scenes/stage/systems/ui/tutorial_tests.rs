@@ -254,6 +254,14 @@ fn tutorial_layout_fits_minimum_viewport() {
                     let panel = world.get::<TutorialOverlayPanel>(root).unwrap();
                     assert_eq!(panel.current_chunk + 1, page);
                     assert_eq!(world.get::<TextFont>(body).unwrap().font, font);
+                    let hints = world
+                        .query_filtered::<&Text, With<StageTutorialHint>>()
+                        .iter(world)
+                        .map(|text| text.0.as_str())
+                        .collect::<Vec<_>>();
+                    let next_hint = tr(&localization, "stage-ui-tutorial-next-hint");
+                    let expected = (page < pages).then_some(next_hint.as_str());
+                    assert_eq!(hints, expected.as_slice(), "{context}");
                     let height = assert_tutorial_fits(world, root, left, &context);
                     if height > tallest.0 {
                         tallest = (height, context);
@@ -269,6 +277,7 @@ fn tutorial_layout_fits_minimum_viewport() {
                         .reset(KeyCode::Enter);
                     app.update();
                 }
+                assert!(app.world().get::<StageTutorialOverlay>(root).is_none());
             }
         }
         println!("{}: tallest panel {} px", tallest.1, tallest.0);

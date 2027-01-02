@@ -1427,7 +1427,6 @@ pub fn spawn_tutorial_overlay(
     if chunks.len() > 1 {
         body_value.push_str("\n\n");
     }
-    let hint = tr(localization, "stage-ui-tutorial-next-hint");
 
     let mut body_entity = None;
     let overlay_entity = commands
@@ -1486,21 +1485,23 @@ pub fn spawn_tutorial_overlay(
                         .id();
                     body_entity = Some(entity);
 
-                    panel.spawn((
-                        StageTutorialHint,
-                        Node {
-                            width: Val::Percent(100.0),
-                            ..default()
-                        },
-                        Text::new(hint.clone()),
-                        TextFont {
-                            font: FontSource::Handle(font.clone()),
-                            font_size: FontSize::Px(20.0),
-                            ..default()
-                        },
-                        TextLayout::new(Justify::Right, LineBreak::WordBoundary),
-                        TextColor(Color::srgb(0.95, 0.95, 0.95)),
-                    ));
+                    if chunks.len() > 1 {
+                        panel.spawn((
+                            StageTutorialHint,
+                            Node {
+                                width: Val::Percent(100.0),
+                                ..default()
+                            },
+                            Text::new(tr(localization, "stage-ui-tutorial-next-hint")),
+                            TextFont {
+                                font: FontSource::Handle(font.clone()),
+                                font_size: FontSize::Px(20.0),
+                                ..default()
+                            },
+                            TextLayout::new(Justify::Right, LineBreak::WordBoundary),
+                            TextColor(Color::srgb(0.95, 0.95, 0.95)),
+                        ));
+                    }
                 });
         })
         .id();
